@@ -2732,7 +2732,10 @@ const Preview3D = (function() {
         }
       }
 
-      const esActivo = (d.modo_seleccion === 'diseno' || d.modulo_activo === -1 || cara.esZocaloBase || sinModulos)
+      // Blindaje: si el módulo activo no existe en la estructura actual, se
+      // considera vista general (evita que el mueble quede invisible).
+      const moduloActivoValido = (d.modulo_activo >= 0 && d.modulo_activo < ((d.modulos && d.modulos.length) || 0));
+      const esActivo = (d.modo_seleccion === 'diseno' || d.modulo_activo === -1 || !moduloActivoValido || cara.esZocaloBase || sinModulos)
         ? true
         : (cara.moduloIndex === d.modulo_activo);
 

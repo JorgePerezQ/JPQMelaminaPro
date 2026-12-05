@@ -1862,6 +1862,11 @@ function armarEstructuraModularDesdePerfil(perfil) {
   AppState.moduloActivoIndex = 0;
   AppState.estadoVisualizador = 'modulos';
 
+  // Forzar SIEMPRE el modo "Diseño" al aplicar un preset: garantiza que el
+  // render 3D pinte todo el mueble (modo_seleccion='diseno', modulo_activo=-1)
+  // y no quede oculto si el usuario venía editando un módulo inexistente.
+  AppState.modoSeleccion = 'diseno';
+
   // Sincronizar input de cantidad en UI
   const inpCant = document.getElementById('inputCantModulos');
   if (inpCant) inpCant.value = modulos.length;
