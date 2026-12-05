@@ -5529,3 +5529,14 @@ const PERFILES_PREDETERMINADOS = {
     "espesor_melamina": 18
   }
 };
+// ==============================================================================
+// EXPOSICIÓN GLOBAL DEL CATÁLOGO DE PERFILES
+// app.js (recargarCatalogoPerfiles) busca estos alias en window para poblar
+// los selectores de muebles prediseñados y disparar el render 3D.
+// ==============================================================================
+if (typeof window !== 'undefined' && typeof PERFILES_PREDETERMINADOS !== 'undefined') {
+  window.PERFILES_PREDETERMINADOS = PERFILES_PREDETERMINADOS;
+  window.JPQ_PERFILES_DATA = PERFILES_PREDETERMINADOS;
+  window.JPQ_PERFILES_CONFIG = PERFILES_PREDETERMINADOS;
+  window.PERFILES_CONFIG_FALLBACK = PERFILES_PREDETERMINADOS;
+}
