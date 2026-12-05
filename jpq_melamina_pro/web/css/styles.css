@@ -3350,4 +3350,405 @@ body.theme-taller .material-card-preview:hover {
   color: #EF4444;
 }
 
+/* ==============================================================================
+   NAVEGACIÓN LATERAL RÁPIDA (SIDEBAR ICON-ONLY)
+   ============================================================================== */
+.sidebar-nav {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  box-shadow: var(--shadow-md);
+}
 
+.sidebar-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sidebar-nav-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sidebar-nav-btn.active {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.sidebar-nav-btn .svg-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-nav-tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 60;
+}
+
+.sidebar-nav-btn:hover .sidebar-nav-tooltip {
+  opacity: 1;
+}
+
+/* ==============================================================================
+   BARRA DE HUB DE NAVEGACIÓN PRINCIPAL
+   ============================================================================== */
+.hub-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 16px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  z-index: 19;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hub-nav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.hub-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hub-nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.hub-nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.hub-nav-item .svg-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hub-nav-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--border-color);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+/* ==============================================================================
+   BARRA DE ACCIONES RÁPIDAS EN VIEWPORT
+   ============================================================================== */
+.viewport-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.quick-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.quick-action-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--primary);
+}
+
+.quick-action-btn.primary {
+  background: var(--primary);
+  color: #FFF;
+  border-color: var(--primary);
+}
+
+.quick-action-btn.primary:hover {
+  background: var(--primary-hover);
+}
+
+.quick-action-btn .svg-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.quick-action-separator {
+  width: 1px;
+  height: 22px;
+  background: var(--border-color);
+  margin: 0 2px;
+}
+
+/* ==============================================================================
+   SECCIONES ANCLADAS PARA NAVEGACIÓN
+   ============================================================================== */
+.section-anchor {
+  scroll-margin-top: 8px;
+}
+
+.panel-section.section-anchor {
+  border-left: 3px solid transparent;
+  transition: border-left-color 0.2s ease;
+}
+
+.panel-section.section-anchor.highlighted {
+  border-left-color: var(--primary);
+}
+
+/* ==============================================================================
+   MEJORAS DE ALINEACIÓN DE FORMULARIOS
+   ============================================================================== */
+.form-row-aligned {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.form-row-aligned .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-inline-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.form-inline-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  min-width: fit-content;
+}
+
+.form-inline-group input,
+.form-inline-group select {
+  flex: 1;
+}
+
+.aligned-fields-row {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+}
+
+.aligned-fields-row .field-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aligned-fields-row .field-cell label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  height: 18px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aligned-fields-row .field-cell input,
+.aligned-fields-row .field-cell select {
+  height: 34px;
+  margin: 0;
+}
+
+/* ==============================================================================
+   INDICADOR DE PROGRESO DE SECCIONES
+   ============================================================================== */
+.section-progress-indicator {
+  display: flex;
+  gap: 3px;
+  padding: 4px 0;
+  margin-bottom: 8px;
+}
+
+.section-progress-dot {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.section-progress-dot.completed {
+  background: var(--accent);
+}
+
+.section-progress-dot.active {
+  background: var(--primary);
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.4);
+}
+
+/* ==============================================================================
+   RESPONSIVE
+   ============================================================================== */
+@media (max-width: 1200px) {
+  .panel-left-config {
+    width: 340px;
+    min-width: 300px;
+    max-width: 380px;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .split-workspace {
+    flex-direction: column;
+  }
+  .panel-left-config {
+    width: 100%;
+    max-width: 100%;
+    max-height: 50vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .panel-right-viewport {
+    min-width: 100%;
+  }
+  .sidebar-nav {
+    display: none;
+  }
+}
+
+/* ==============================================================================
+   ANIMACIONES
+   ============================================================================== */
+.panel-section {
+  transition: all 0.2s ease;
+}
+
+.panel-section summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.panel-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel-section summary .section-chevron {
+  transition: transform 0.2s ease;
+  display: inline-block;
+  font-size: 10px;
+}
+
+.panel-section[open] summary .section-chevron {
+  transform: rotate(90deg);
+}
+
+/* ==============================================================================
+   SCROLLBAR PERSONALIZADA
+   ============================================================================== */
+.panel-left-config::-webkit-scrollbar {
+  width: 5px;
+}
+
+.panel-left-config::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-left-config::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+}
+
+.panel-left-config::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* ==============================================================================
+   UTILIDADES
+   ============================================================================== */
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gap-2 { gap: 6px; }
+.gap-3 { gap: 10px; }
+
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

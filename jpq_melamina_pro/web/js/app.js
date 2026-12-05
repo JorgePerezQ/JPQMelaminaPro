@@ -1374,6 +1374,8 @@ function aplicarPresetMobiliario(tipo) {
   AppState.altoZocalo = altoZ;
   AppState.retransZocalo = retransZ;
   AppState.cantListonesZocalo = cantL;
+  AppState.mueblePresetActivoId = preset.id;
+  AppState.mueblePresetActivoNombre = preset.nombre;
 
   // Sincronizar resistencia de melamina (RH vs Normal) desde la plantilla JSON
   const resPreset = preset.material_resistencia || 'Normal';
@@ -1784,6 +1786,32 @@ function armarEstructuraModularDesdePerfil(perfil) {
       }
       if (ms.alto_zocalo_sup !== undefined) {
         mod.alto_zocalo_sup = parseFloat(ms.alto_zocalo_sup) || 70;
+      }
+
+      // Propagar submódulos en paralelo y características de cabecero/panel
+      if (ms.sub_col_idx !== undefined) {
+        mod.sub_col_idx = parseInt(ms.sub_col_idx) || 0;
+      }
+      if (ms.span_columnas !== undefined) {
+        mod.span_columnas = !!ms.span_columnas;
+      }
+      if (ms.es_respaldo_cama !== undefined) {
+        mod.es_respaldo_cama = !!ms.es_respaldo_cama;
+      }
+      if (ms.posicion_y) {
+        mod.posicion_y = ms.posicion_y;
+      } else if (ms.es_respaldo_cama) {
+        mod.posicion_y = 'posterior';
+      }
+      if (ms.tiene_liston_amarre !== undefined) {
+        mod.tiene_liston_amarre = !!ms.tiene_liston_amarre;
+      } else if (ms.tipo_interior === 'panel' || ms.es_respaldo_cama || !ms.tiene_laterales) {
+        mod.tiene_liston_amarre = false;
+      }
+      if (ms.panel_tiene_listones_pared !== undefined) {
+        mod.panel_tiene_listones_pared = !!ms.panel_tiene_listones_pared;
+      } else if (mod.profundidad <= 18 || ms.es_respaldo_cama) {
+        mod.panel_tiene_listones_pared = false;
       }
 
       modulos.push(mod);
@@ -6612,6 +6640,7 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
   const anchoInt = tieneLaterales ? Math.max(0, wMod - (2 * t)) : wMod;
   const xOffsetInt = tieneLaterales ? t : 0;
   const esModuloVacio = !tieneLaterales && !tieneTecho && !tienePiso;
+  const esPanelOEspaldo = (m.tipo_interior === 'panel' || m.es_respaldo_cama === true || esModuloVacio);
   const hPisoEsp = tienePiso ? t : 0;
   const hTechoEsp = tieneTecho ? t : 0;
   const hVanoUtil = Math.max(0, hCarcasa - hPisoEsp - hTechoEsp);
@@ -6765,8 +6794,8 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
     }
   }
 
-  // Listones Posteriores / Fondo (solo si NO es melamina)
-  if (tipoFondo !== 'melamina') {
+  // Listones Posteriores / Fondo (solo si NO es melamina ni pieza tipo panel plano)
+  if (tipoFondo !== 'melamina' && !esPanelOEspaldo) {
     const usaAmarresPost = (m.tiene_liston_post === true || m.tiene_liston_post === 'true') ||
       ((m.tiene_liston_amarre === true || m.tiene_liston_amarre === 'true') && (m.posicion_liston_amarre === 'posterior' || m.posicion_liston_amarre === 'ambos'));
     if (usaAmarresPost) {
@@ -6884,10 +6913,12 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
       const profRanuraValid = (m.prof_ranura_mdf !== undefined) ? parseFloat(m.prof_ranura_mdf) : 8;
       const holguraValid = 1.0;
       const yFondoMdf = profMod - distRanura - grosorMdf;
-      const xFondoMin = t - profRanuraValid + holguraValid;
-      const xFondoMax = wMod - t + profRanuraValid - holguraValid;
-      const zFondoMin = zIntBase - profRanuraValid + holguraValid;
-      const zFondoMax = zTop + profRanuraValid - holguraValid;
+      const profRanuraInf = tienePiso ? profRanuraValid : 0;
+      const profRanuraSup = tieneTecho ? profRanuraValid : 0;
+      const holguraInf = tienePiso ? holguraValid : 0;
+      const holguraSup = tieneTecho ? holguraValid : 0;
+      const zFondoMin = zIntBase - profRanuraInf + holguraInf;
+      const zFondoMax = zTop + profRanuraSup - holguraSup;
       piezasSolidas.push({
         nombre: "Fondo MDF Ranurado",
         minX: xFondoMin, maxX: xFondoMax,
@@ -6907,7 +6938,7 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
 
   // Fondo Panel (Melamina continuo o completo si el módulo es vacío)
   if (tipoFondo === 'panel' || (esModuloVacio && tieneFondo)) {
-    const tieneListonesPared = (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false');
+    const tieneListonesPared = (profMod > (2 * t)) && (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false') && !m.es_respaldo_cama;
     const yListon = profMod - t;
     const yPanel = tieneListonesPared ? Math.max(0, profMod - (2 * t)) : (profMod - t);
 
@@ -6954,7 +6985,8 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
   }
 
   // Parantes y Repisas Interiores
-  if (m.tipo_interior === 'repisas') {
+  const tieneRepisasCol = (m.tipo_interior === 'repisas' || ((m.tipo_interior === 'puertas' || m.tiene_puertas) && (parseInt(m.cant_repisas) > 0 || (Array.isArray(m.parantes) && m.parantes.length > 0))));
+  if (tieneRepisasCol) {
     const geo = calcularDivisionesYEspaciosModulo(m, t);
     const esV = (geo.limites.tipo === 'vertical');
 
@@ -7081,8 +7113,8 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
     if (p.minY < -0.5 || p.maxY > profMod + 0.5) {
       piezasDesbordadas.push(`${p.nombre} desborda en profundidad (Y: ${Math.round(p.minY)} a ${Math.round(p.maxY)} mm, límite: ${profMod})`);
     }
-    if (p.minZ < zH - 0.5 || p.maxZ > zH + hMod + 0.5) {
-      piezasDesbordadas.push(`${p.nombre} desborda en altura (Z: ${Math.round(p.minZ)} a ${Math.round(p.maxZ)} mm, límite: ${zH + hMod})`);
+    if (p.minZ < -0.5 || p.maxZ > hMod + 0.5) {
+      piezasDesbordadas.push(`${p.nombre} desborda en altura (Z: ${Math.round(p.minZ)} a ${Math.round(p.maxZ)} mm, límite: ${hMod})`);
     }
   });
 
@@ -7127,7 +7159,8 @@ function validarLimitesTecnicosModulo(m, idx) {
     // o cuenta con respaldo estructural rígido (fondo con listones o melamina), la carcasa no pandea.
     const esVanoTecnico = (m.tipo_interior === 'carcasa' || !m.tiene_piso);
     const tieneRefuerzoEstructural = (m.tiene_fondo && (m.tiene_liston_post || m.tipo_fondo === 'melamina'));
-    const geo = (m.tipo_interior === 'repisas') ? calcularDivisionesYEspaciosModulo(m, t) : null;
+    const tieneRepisasAud = (m.tipo_interior === 'repisas' || ((m.tipo_interior === 'puertas' || m.tiene_puertas) && (parseInt(m.cant_repisas) > 0 || (Array.isArray(m.parantes) && m.parantes.length > 0))));
+    const geo = tieneRepisasAud ? calcularDivisionesYEspaciosModulo(m, t) : null;
     const tieneParantes = geo && geo.parantes && geo.parantes.length > 0;
 
     if (!tieneParantes && !esVanoTecnico && !tieneRefuerzoEstructural) {
@@ -7157,9 +7190,11 @@ function validarLimitesTecnicosModulo(m, idx) {
     ))
   ));
 
-  if (p < 150) {
+  const esPanelOEspaldo = (m.tipo_interior === 'panel' || m.es_respaldo_cama === true || (!m.tiene_laterales && !m.tiene_piso && !m.tiene_techo));
+
+  if (p < 150 && !esPanelOEspaldo) {
     alertas.push({ tipo: 'danger', msg: `Profundidad deficiente (${p} mm): Menos de 150 mm carece de estabilidad estructural.` });
-  } else if (p > 650 && !esTipologiaProfundaValida) {
+  } else if (p > 650 && !esTipologiaProfundaValida && !esPanelOEspaldo) {
     alertas.push({ tipo: 'warning', msg: `Profundidad amplia (${p} mm): Más de 650 mm dificulta el alcance de objetos al fondo y genera desperdicio en el seccionado del tablero comercial.` });
   }
 
@@ -7218,11 +7253,20 @@ function validarLimitesTecnicosModulo(m, idx) {
 
     if (w < 300) {
       alertas.push({ tipo: 'danger', msg: `Cajón muy estrecho (${w} mm): Deja un espacio interior minúsculo tras descontar los laterales y 26 mm de las correderas telescópicas.` });
-    } else if (w > 700) {
-      const cantRef = (w >= 1000) ? 2 : 1;
+    } else if (w > 1000) {
+      alertas.push({
+        tipo: 'danger',
+        msg: `⛔ Ancho crítico de cajón (${w} mm): Excede el límite técnico admisible en carpintería (máx. 900-1000 mm). Un cajón individual de más de 1000 mm sufrirá desalineamiento transversal y bloqueo de correderas (efecto tijera) y pandeo severo del fondo. Se debe dividir el vano con un parante central en 2 cajoneras independientes (ej. 2 de ${Math.round(w / 2)} mm).`
+      });
+    } else if (w > 800) {
+      alertas.push({
+        tipo: 'warning',
+        msg: `⚠️ Cajonera extra ancha (${w} mm): Supera los 800 mm estándar. Requiere obligatoriamente correderas telescópicas pesadas (Heavy Duty 45 kg), doble tirador o gola centrada, y 2 listones longitudinales de refuerzo anti-pandeo bajo el fondo MDF.`
+      });
+    } else if (w > 600) {
       alertas.push({
         tipo: 'success',
-        msg: `✓ Cajonera ancha (${w} mm) estructuralmente reforzada: Incorpora ${cantRef} listón(es) de amarre longitudinal(es) anti-pandeo bajo el fondo MDF y correderas Heavy Duty.`
+        msg: `✓ Cajonera de ${w} mm dentro de norma: Estructura rígida óptima con correderas estándar de 35-45 kg y fondo de ${m.grosor_mdf || 3} mm enranurado.`
       });
     }
 
@@ -7397,6 +7441,8 @@ function actualizarCanvas() {
 
   Preview3D.update({
     estado: AppState.estadoVisualizador,
+    id: AppState.mueblePresetActivoId || '',
+    nombre: AppState.mueblePresetActivoNombre || '',
     ancho_total: AppState.anchoTotal,
     alto_total: AppState.altoTotal,
     prof_total: AppState.profTotal,
@@ -8162,8 +8208,11 @@ function generarDespieceEstimadoLocal() {
     if (tipoFondo === 'mdf') {
       if (posMdf === 'delante_liston') {
         const wMdf = anchoInt + (2 * profRanura) - 2;
-        const hVanoPost = Math.max(0, hCarcasa - (tienePiso ? t : 0) - (tieneTecho ? t : 0));
-        const hMdf = hVanoPost + (2 * profRanura) - 2;
+        const profRanuraInf = tienePiso ? profRanura : 0;
+        const profRanuraSup = tieneTecho ? profRanura : 0;
+        const holguraInf = tienePiso ? 1 : 0;
+        const holguraSup = tieneTecho ? 1 : 0;
+        const hMdf = hVanoPost + profRanuraInf + profRanuraSup - holguraInf - holguraSup;
         piezas.push(crearItemDespiece(modId, `Fondo Posterior MDF ${grosorMdf}mm Enranurado`, matMdfBase, 1, hMdf, wMdf, grosorMdf, `Incrustado en ranura ${anchoRanura}x${profRanura}mm a ${effDistRanura}mm`, {
           esMdf: true
         }));
@@ -8194,7 +8243,7 @@ function generarDespieceEstimadoLocal() {
         }
       ));
     } else if (tipoFondo === 'panel' || (esModuloVacio && tieneFondo)) {
-      const tieneListonesPared = (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false');
+      const tieneListonesPared = (profMod > (2 * t)) && (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false') && !m.es_respaldo_cama;
       const cantPanelList = Math.max(1, Math.min(4, parseInt(m.cant_listones_panel) || 2));
       const hListonPanel = Math.max(20, parseFloat(m.medida_liston_panel) || 80);
 
@@ -8223,7 +8272,8 @@ function generarDespieceEstimadoLocal() {
     }
 
     // Parantes y Repisas Interiores por Espacio
-    if (m.tipo_interior === 'repisas') {
+    const tieneRepisasDesp = (m.tipo_interior === 'repisas' || ((m.tipo_interior === 'puertas' || m.tiene_puertas) && (parseInt(m.cant_repisas) > 0 || (Array.isArray(m.parantes) && m.parantes.length > 0))));
+    if (tieneRepisasDesp) {
       const geo = calcularDivisionesYEspaciosModulo(m, t);
 
       // Piezas de Parantes Principales
@@ -8871,3 +8921,94 @@ function mostrarNotificacion(mensaje, tipo = 'info') {
     }, 300);
   }, 3500);
 }
+
+// ==============================================================================
+// 12. SISTEMA DE NAVEGACIÓN RÁPIDA
+// ==============================================================================
+
+/**
+ * Scroll suave a una sección del panel izquierdo y la resalta.
+ * @param {string} sectionId - ID del elemento <details> destino.
+ */
+function scrollToSection(sectionId) {
+  const el = document.getElementById(sectionId);
+  if (!el) return;
+
+  // Abrir el <details> si está cerrado
+  if (!el.open) {
+    el.open = true;
+  }
+
+  // Scroll suave hacia la sección
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Resaltar temporalmente
+  el.classList.add('highlighted');
+  setTimeout(() => el.classList.remove('highlighted'), 1500);
+
+  // Actualizar botones del sidebar
+  document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(sectionId));
+  });
+}
+
+/**
+ * Cambia el hub activo en la barra de navegación.
+ * @param {string} hub - Nombre del hub ('diseno', 'materiales', etc.)
+ */
+function switchHub(hub) {
+  document.querySelectorAll('.hub-nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.hub === hub);
+  });
+
+  // Si el hub es "materiales", scroll a la sección de melamina
+  if (hub === 'materiales') {
+    scrollToSection('cardMelamina');
+  } else if (hub === 'diseno') {
+    scrollToSection('cardDimensionesGenerales');
+  }
+}
+
+// ==============================================================================
+// 13. SCROLL SPY - DETECCIÓN DE SECCIÓN VISIBLE
+// ==============================================================================
+
+(function initScrollSpy() {
+  const panel = document.querySelector('.panel-left-config');
+  const sections = document.querySelectorAll('.section-anchor');
+  const navBtns = document.querySelectorAll('.sidebar-nav-btn');
+  const progressDots = document.querySelectorAll('.section-progress-dot');
+
+  if (!panel || !sections.length) return;
+
+  const sectionOrder = ['cardDimensionesGenerales', 'cardMueblesPredisenados', 'cardMelamina', 'cardModulosMueble', 'cardConfigModulo'];
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const idx = sectionOrder.indexOf(id);
+
+        // Actualizar botones del sidebar
+        navBtns.forEach(btn => {
+          const isActive = btn.getAttribute('onclick')?.includes(id);
+          btn.classList.toggle('active', isActive);
+        });
+
+        // Actualizar indicador de progreso
+        if (idx >= 0 && progressDots.length) {
+          progressDots.forEach((dot, i) => {
+            dot.classList.remove('active', 'completed');
+            if (i < idx) dot.classList.add('completed');
+            if (i === idx) dot.classList.add('active');
+          });
+        }
+      }
+    });
+  }, {
+    root: panel,
+    threshold: 0.3
+  });
+
+  sections.forEach(section => observer.observe(section));
+})();

@@ -9,6 +9,32 @@
 <body class="theme-claro">
 
   <!-- =========================================================================
+       NAVEGACIÓN LATERAL RÁPIDA (SIDEBAR ICON-ONLY)
+       ========================================================================= -->
+  <nav class="sidebar-nav" id="sidebarNav" title="Navegación rápida">
+    <button class="sidebar-nav-btn active" onclick="scrollToSection('cardDimensionesGenerales')" title="Dimensiones">
+      <svg class="svg-icon"><use href="#icon-regla"></use></svg>
+      <span class="sidebar-nav-tooltip">Dimensiones</span>
+    </button>
+    <button class="sidebar-nav-btn" onclick="scrollToSection('cardMueblesPredisenados')" title="Prediseñados">
+      <svg class="svg-icon"><use href="#icon-stack"></use></svg>
+      <span class="sidebar-nav-tooltip">Prediseñados</span>
+    </button>
+    <button class="sidebar-nav-btn" onclick="scrollToSection('cardMelamina')" title="Materiales">
+      <svg class="svg-icon"><use href="#icon-palette"></use></svg>
+      <span class="sidebar-nav-tooltip">Materiales</span>
+    </button>
+    <button class="sidebar-nav-btn" onclick="scrollToSection('cardModulosMueble')" title="Módulos">
+      <svg class="svg-icon"><use href="#icon-cubo"></use></svg>
+      <span class="sidebar-nav-tooltip">Módulos</span>
+    </button>
+    <button class="sidebar-nav-btn" onclick="scrollToSection('cardConfigModulo')" title="Configuración">
+      <svg class="svg-icon"><use href="#icon-diseno"></use></svg>
+      <span class="sidebar-nav-tooltip">Configuración</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================================
        SISTEMA DE ICONOS VECTORIALES PROFESIONALES (SVG SPRITE BIM / CAD)
        ========================================================================= -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
@@ -142,6 +168,29 @@
     </div>
   </header>
 
+  <!-- =========================================================================
+       BARRA DE HUB DE NAVEGACIÓN PRINCIPAL
+       ========================================================================= -->
+  <nav class="hub-nav-bar" id="hubNavBar">
+    <button class="hub-nav-item active" onclick="switchHub('diseno')" data-hub="diseno">
+      <svg class="svg-icon"><use href="#icon-regla"></use></svg> Diseño
+    </button>
+    <button class="hub-nav-item" onclick="switchHub('materiales')" data-hub="materiales">
+      <svg class="svg-icon"><use href="#icon-palette"></use></svg> Materiales
+    </button>
+    <div class="hub-nav-separator"></div>
+    <button class="hub-nav-item" onclick="abrirModalDespiece()" title="Lista de corte y despiece">
+      <svg class="svg-icon"><use href="#icon-table"></use></svg> Despiece
+    </button>
+    <button class="hub-nav-item" onclick="abrirModalSeleccionarMelamina()" title="Catálogo de texturas">
+      <svg class="svg-icon"><use href="#icon-layers"></use></svg> Texturas
+    </button>
+    <div class="hub-nav-separator"></div>
+    <button class="hub-nav-item" onclick="leerDisenoDesdeSketchupClick()" title="Cargar desde SketchUp">
+      <svg class="svg-icon"><use href="#icon-cubo"></use></svg> SketchUp
+    </button>
+  </nav>
+
   <!-- Contenedores para Alertas y Notificaciones Flotantes en la Parte Inferior -->
   <div id="alertasTecnicasModulo" class="floating-alerts-container"></div>
   <div id="notificationArea" class="notification-container"></div>
@@ -156,12 +205,22 @@
     <!-- =======================================================================
          LADO IZQUIERDO (1/3): PANEL DE DETALLE, PARÁMETROS Y PESTAÑAS
          ======================================================================= -->
-    <aside class="panel-left-config">
+    <aside class="panel-left-config" style="padding-left: 20px;">
+
+      <!-- Indicador de progreso de secciones -->
+      <div class="section-progress-indicator" id="sectionProgress">
+        <div class="section-progress-dot active" data-section="cardDimensionesGenerales" title="Paso 1: Dimensiones"></div>
+        <div class="section-progress-dot" data-section="cardMueblesPredisenados" title="Paso 2: Prediseñados"></div>
+        <div class="section-progress-dot" data-section="cardMelamina" title="Paso 3: Materiales"></div>
+        <div class="section-progress-dot" data-section="cardModulosMueble" title="Paso 4: Módulos"></div>
+        <div class="section-progress-dot" data-section="cardConfigModulo" title="Paso 5: Configuración"></div>
+      </div>
+
 
       <!-- =====================================================================
            SECCIÓN 1: DIMENSIONES GENERALES DEL MUEBLE
            ===================================================================== -->
-      <details class="panel-section" id="cardDimensionesGenerales" open>
+      <details class="panel-section section-anchor" id="cardDimensionesGenerales" open>
         <summary class="panel-section-header">
           <span class="step-indicator">1</span>
           <div class="section-title-group">
@@ -265,7 +324,7 @@
       <!-- =====================================================================
            SECCIÓN 2: MUEBLES PREDISEÑADOS & PLANTILLAS
            ===================================================================== -->
-      <details class="panel-section" id="cardMueblesPredisenados">
+      <details class="panel-section section-anchor" id="cardMueblesPredisenados">
         <summary class="panel-section-header">
           <span class="step-indicator">2</span>
           <div class="section-title-group">
@@ -341,7 +400,7 @@
       <!-- =====================================================================
            SECCIÓN 3: MELAMINA & MATERIALES
            ===================================================================== -->
-      <details class="panel-section" id="cardMelamina">
+      <details class="panel-section section-anchor" id="cardMelamina">
         <summary class="panel-section-header">
           <span class="step-indicator">3</span>
           <div class="section-title-group">
@@ -437,7 +496,7 @@
       <!-- =====================================================================
            SECCIÓN 4: MÓDULOS DEL MUEBLE
            ===================================================================== -->
-      <details class="panel-section" id="cardModulosMueble">
+      <details class="panel-section section-anchor" id="cardModulosMueble">
         <summary class="panel-section-header">
           <span class="step-indicator">4</span>
           <div class="section-title-group">
@@ -499,7 +558,7 @@
       <!-- =====================================================================
            SECCIÓN 5: CONFIGURACIÓN DETALLADA DEL MÓDULO
            ===================================================================== -->
-      <details class="panel-section" id="cardConfigModulo" style="display: none;">
+      <details class="panel-section section-anchor" id="cardConfigModulo" style="display: none;">
         <summary class="panel-section-header">
           <span class="step-indicator">5</span>
           <div class="section-title-group">
@@ -1239,6 +1298,37 @@
          ======================================================================= -->
     <main class="panel-right-viewport">
 
+      <!-- BARRA DE ACCIONES RÁPIDAS -->
+      <div class="viewport-quick-actions">
+        <button class="quick-action-btn primary" onclick="construirEnSketchup()" title="Exportar mueble completo a SketchUp 3D">
+          <svg class="svg-icon"><use href="#icon-build"></use></svg> Construir 3D
+        </button>
+        <button class="quick-action-btn" onclick="abrirModalDespiece()" title="Ver lista de corte y despiece">
+          <svg class="svg-icon"><use href="#icon-table"></use></svg> Despiece
+        </button>
+        <div class="quick-action-separator"></div>
+        <button class="quick-action-btn" onclick="Preview3D.setView('iso')" title="Vista isométrica">
+          <svg class="svg-icon"><use href="#icon-cubo"></use></svg> 3D
+        </button>
+        <button class="quick-action-btn" onclick="Preview3D.setView('front')" title="Vista frontal 2D">
+          <svg class="svg-icon"><use href="#icon-diseno"></use></svg> Frente
+        </button>
+        <button class="quick-action-btn" onclick="Preview3D.setView('top')" title="Vista planta">
+          <svg class="svg-icon"><use href="#icon-layers"></use></svg> Planta
+        </button>
+        <div class="quick-action-separator"></div>
+        <button class="quick-action-btn" onclick="toggleModoSimulacion()" title="Activar/desactivar simulación interactiva">
+          <svg class="svg-icon"><use href="#icon-refresh"></use></svg> Simulación
+        </button>
+        <button class="quick-action-btn" onclick="toggleModoOcultarPiezas()" title="Ocultar/visualizar piezas">
+          <svg class="svg-icon"><use href="#icon-eye"></use></svg> Ocultar
+        </button>
+        <div class="quick-action-separator"></div>
+        <button class="quick-action-btn" onclick="leerDisenoDesdeSketchupClick()" title="Cargar diseño desde SketchUp">
+          <svg class="svg-icon"><use href="#icon-cubo"></use></svg> Cargar SKP
+        </button>
+      </div>
+
       <!-- TOOLBAR SUPERIOR DEL VIEWPORT -->
       <div class="viewport-toolbar">
         <!-- Vistas de Cámara (Segmented Bar) -->
@@ -1761,11 +1851,11 @@
   </div>
 
   <!-- Scripts del Frontend (con control de versión para invalidar caché en CEF/SketchUp) -->
-  <script src="js/catalogo_texturas.js?v=2.5.2"></script>
-  <script src="js/perfiles_data.js?v=2.5.2"></script>
-  <script src="js/preview_3d.js?v=2.5.2"></script>
-  <script src="js/optimizer_canvas.js?v=2.5.2"></script>
-  <script src="js/app.js?v=2.5.2"></script>
+  <script src="js/catalogo_texturas.js?v=2.5.3"></script>
+  <script src="js/perfiles_data.js?v=2.5.5"></script>
+  <script src="js/preview_3d.js?v=2.5.3"></script>
+  <script src="js/optimizer_canvas.js?v=2.5.3"></script>
+  <script src="js/app.js?v=2.5.3"></script>
 
 </body>
 </html>
