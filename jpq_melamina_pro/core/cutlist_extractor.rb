@@ -11,6 +11,7 @@
 
 require 'sketchup.rb'
 require 'json'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class CutlistExtractor
@@ -82,7 +83,7 @@ module JPQMelaminaPro
               'nombre'         => dict['pieza_nombre'] || ent.name,
               'material'       => dict['material'] || 'Pelikano Blanco 18mm',
               'resistencia'    => dict['resistencia'] || (dict['material'].to_s =~ /RH/i ? 'RH' : 'Normal'),
-              'espesor'        => espesor > 0 ? espesor : 18.0,
+              'espesor'        => espesor > 0 ? espesor : WorkshopConstants::ESPESOR_MELAMINA_18MM,
               'largo_bruto'    => largo_b.round(1),
               'ancho_bruto'    => ancho_b.round(1),
               'largo_neto'     => largo_n.round(1),
@@ -154,7 +155,7 @@ module JPQMelaminaPro
           # Área neta en m²
           area_pieza_m2 = (p['largo_neto'] * p['ancho_neto'] / 1_000_000.0) * cant
 
-          if p['espesor'] <= 5.5
+          if p['espesor'] <= WorkshopConstants::ESPESOR_MDF_FONDO_3MM
             area_m2_mdf += area_pieza_m2
           elsif p['resistencia'] == 'RH'
             area_m2_melamina_rh += area_pieza_m2
@@ -167,7 +168,7 @@ module JPQMelaminaPro
           ancho_m = (p['ancho_neto'] / 1000.0) * cant
 
           [p['canto_L1'], p['canto_L2']].each do |c|
-            if c >= 1.5
+            if c >= WorkshopConstants::TAPACANTO_GRUESO_2MM
               metros_canto_grueso += largo_m
             elsif c > 0.0
               metros_canto_delgado += largo_m
@@ -175,7 +176,7 @@ module JPQMelaminaPro
           end
 
           [p['canto_A1'], p['canto_A2']].each do |c|
-            if c >= 1.5
+            if c >= WorkshopConstants::TAPACANTO_GRUESO_2MM
               metros_canto_grueso += ancho_m
             elsif c > 0.0
               metros_canto_delgado += ancho_m
@@ -184,7 +185,7 @@ module JPQMelaminaPro
         end
 
         # PESO TOTAL: Melamina 18mm = 12.5 kg/m² | MDF 3mm = 2.5 kg/m²
-        peso_total_kg = ((area_m2_melamina_18 + area_m2_melamina_rh) * 12.5) + (area_m2_mdf * 2.5)
+        peso_total_kg = ((area_m2_melamina_18 + area_m2_melamina_rh) * WorkshopConstants::PESO_MELAMINA_KG_M2) + (area_m2_mdf * WorkshopConstants::PESO_MDF_FONDO_KG_M2)
 
         # RECOMENDACIÓN DE FIJACIONES A MURO
         chazos_sugeridos = [((peso_total_kg / 20.0).ceil * 2), 4].max

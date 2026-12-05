@@ -13,6 +13,7 @@
 require 'sketchup.rb'
 require 'json'
 require_relative 'material_manager'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class DoorsBuilder
@@ -99,13 +100,7 @@ module JPQMelaminaPro
           end
 
           # Bisagras recomendadas según altura
-          cant_bisagras = if alto_p_num <= 900
-                            2
-                          elsif alto_p_num <= 1600
-                            3
-                          else
-                            4
-                          end
+          cant_bisagras = WorkshopConstants.bisagras_requeridas(alto_p_num)
 
           hojas.times do |i|
             x_pos = x_inicio + (i * (ancho_p_num + luz_mm).mm)
@@ -141,11 +136,14 @@ module JPQMelaminaPro
             dict['espesor_mm'] = t_p_num
             dict['largo_bruto_mm'] = alto_p_num
             dict['ancho_bruto_mm'] = ancho_p_num
-            dict['largo_neto_mm'] = alto_p_num - 4.0 # Canto grueso 2mm en 4 lados
-            dict['ancho_neto_mm'] = ancho_p_num - 4.0
+            dict['largo_neto_mm'] = alto_p_num - (2 * WorkshopConstants::TAPACANTO_GRUESO_2MM) # Canto grueso 2mm en 4 lados
+            dict['ancho_neto_mm'] = ancho_p_num - (2 * WorkshopConstants::TAPACANTO_GRUESO_2MM)
             dict['cantidad'] = 1
             dict['veta'] = 'longitudinal'
-            dict['canto_L1'] = 2.0; dict['canto_L2'] = 2.0; dict['canto_A1'] = 2.0; dict['canto_A2'] = 2.0
+            dict['canto_L1'] = WorkshopConstants::TAPACANTO_GRUESO_2MM
+            dict['canto_L2'] = WorkshopConstants::TAPACANTO_GRUESO_2MM
+            dict['canto_A1'] = WorkshopConstants::TAPACANTO_GRUESO_2MM
+            dict['canto_A2'] = WorkshopConstants::TAPACANTO_GRUESO_2MM
             dict['ranura'] = 'Ninguna'
             dict['Tipo_Montaje'] = tipo_montaje
             dict['Luz_Frente'] = luz_mm

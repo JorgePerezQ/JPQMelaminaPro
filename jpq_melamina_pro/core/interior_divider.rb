@@ -5,6 +5,7 @@
 # ==============================================================================
 
 require 'sketchup.rb'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class InteriorDivider
@@ -34,14 +35,14 @@ module JPQMelaminaPro
         alto_mod   = dict_mod['alto_mm'].to_f.mm
         ancho_mod  = dict_mod['ancho_mm'].to_f.mm
         prof_mod   = dict_mod['prof_mm'].to_f.mm
-        t_val      = (dict_mod['espesor_mm'] && dict_mod['espesor_mm'].to_f > 0) ? dict_mod['espesor_mm'].to_f : 18.0
+        t_val      = (dict_mod['espesor_mm'] && dict_mod['espesor_mm'].to_f > 0) ? dict_mod['espesor_mm'].to_f : WorkshopConstants::ESPESOR_MELAMINA_18MM
         t          = t_val.mm
         modulo_id  = dict_mod['modulo_id']
         material   = dict_mod['material'] || 'Melamina 18mm'
 
         tipo_division = params['tipo'] || 'horizontal' # 'horizontal' (repisas) o 'vertical' (parante)
         cantidad      = (params['cantidad'] || 1).to_i
-        retroceso     = (params['retroceso_frente'] || 10.0).to_f.mm
+        retroceso     = (params['retroceso_frente'] || WorkshopConstants::RETROCESO_FRENTE_PUERTA_MM).to_f.mm
         prof_efectiva = prof_mod - retroceso
 
         model.start_operation('JPQMelaminaPro: Insertar Repisas/Divisiones', true)

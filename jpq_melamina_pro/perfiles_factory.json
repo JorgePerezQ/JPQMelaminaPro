@@ -45,13 +45,13 @@
           "tiene_liston_post": true
         },
         {
-          "nombre": "Altillo 1: Cajonera Superior Puerta Telescópica",
+          "nombre": "Altillo 1: Espacio Almacenamiento Puerta Telescópica",
           "columna_idx": 0,
           "nivel_apilado": 1,
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -59,7 +59,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         }
       ]
     },
@@ -114,7 +116,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -122,7 +124,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 2: Módulo Campana / Especiero",
@@ -148,7 +152,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -156,7 +160,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         }
       ]
     },
@@ -211,7 +217,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -219,7 +225,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 2: Módulo Campana Extractora",
@@ -245,7 +253,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -253,7 +261,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 3: Alacena Vajilla y Vasos",
@@ -279,7 +289,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -287,7 +297,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         }
       ]
     },
@@ -342,7 +354,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -350,7 +362,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 2: Vajillero Escurridor",
@@ -376,7 +390,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -384,7 +398,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 3: Extractor y Campana",
@@ -410,7 +426,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -418,7 +434,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 4: Cristalería y Copero",
@@ -444,7 +462,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -452,7 +470,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         }
       ]
     },
@@ -507,7 +527,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -515,7 +535,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 2: Alacena Almacén Diario",
@@ -541,7 +563,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -549,7 +571,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 3: Módulo Campana / Cocción",
@@ -575,7 +599,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -583,7 +607,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 4: Vajillero y Cristalería",
@@ -609,7 +635,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -617,7 +643,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         },
         {
           "nombre": "Aéreo 5: Alacena Extremo Derecho",
@@ -643,7 +671,7 @@
           "alto": 350,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -651,7 +679,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_altillo_telescopico": true,
+          "descripcion_interior": "Espacio libre para objetos voluminosos (maletas, ollas, electrodomésticos). Apertura telescópica con pistón a gas."
         }
       ]
     },
@@ -689,7 +719,8 @@
       "tapacanto_interior": "Delgado_0.5mm",
       "distancia_ranura": 18,
       "mdf_metodo": "ranura",
-      "cant_amarres": 2
+      "cant_amarres": 2,
+      "ranura_fondo": true
     },
     "cocina_2_modulos": {
       "id": "cocina_2_modulos",
@@ -736,7 +767,8 @@
       "tapacanto_interior": "Delgado_0.5mm",
       "distancia_ranura": 18,
       "mdf_metodo": "ranura",
-      "cant_amarres": 2
+      "cant_amarres": 2,
+      "ranura_fondo": true
     },
     "cocina_3_modulos": {
       "id": "cocina_3_modulos",
@@ -780,7 +812,8 @@
           "cant_repisas": 2,
           "columna_idx": 2,
           "nivel_apilado": 0,
-          "alto": 750
+          "alto": 750,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18,
@@ -788,7 +821,8 @@
       "tapacanto_interior": "Delgado_0.5mm",
       "distancia_ranura": 18,
       "mdf_metodo": "ranura",
-      "cant_amarres": 2
+      "cant_amarres": 2,
+      "ranura_fondo": true
     },
     "cocina_4_modulos": {
       "id": "cocina_4_modulos",
@@ -849,7 +883,8 @@
       "tapacanto_interior": "Delgado_0.5mm",
       "distancia_ranura": 18,
       "mdf_metodo": "ranura",
-      "cant_amarres": 2
+      "cant_amarres": 2,
+      "ranura_fondo": true
     },
     "cocina_5_modulos": {
       "id": "cocina_5_modulos",
@@ -919,7 +954,8 @@
       "tapacanto_interior": "Delgado_0.5mm",
       "distancia_ranura": 18,
       "mdf_metodo": "ranura",
-      "cant_amarres": 2
+      "cant_amarres": 2,
+      "ranura_fondo": true
     },
     "isla_cocina": {
       "id": "isla_cocina",
@@ -970,7 +1006,8 @@
           "tiene_liston_post": true,
           "columna_idx": 1,
           "nivel_apilado": 0,
-          "alto": 800
+          "alto": 800,
+          "cant_puertas": 2
         }
       ],
       "mdf_metodo": "ranura",
@@ -1020,7 +1057,8 @@
       "cant_amarres": 2,
       "espesor_melamina": 18,
       "tapacanto_frentes": "Grueso_2mm",
-      "tapacanto_interior": "Delgado_0.5mm"
+      "tapacanto_interior": "Delgado_0.5mm",
+      "ranura_fondo": true
     },
     "cama_cabecera_integrada": {
       "id": "cama_cabecera_integrada",
@@ -1088,7 +1126,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "profundidad": 50,
+          "posicion_y": "posterior"
         },
         {
           "nombre": "Panel Central Cabecera Acolchado / Amaderado",
@@ -1106,7 +1146,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "profundidad": 50,
+          "posicion_y": "posterior"
         },
         {
           "nombre": "Velador Flotante Derecho (2C)",
@@ -1147,7 +1189,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "profundidad": 50,
+          "posicion_y": "posterior"
         }
       ],
       "espesor_melamina": 18
@@ -1166,7 +1210,7 @@
       "prof_baja": 600,
       "prof_media": 600,
       "prof_alta": 600,
-      "altura_zocalo": 100,
+      "altura_zocalo": 80,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 4,
       "tipo_montaje": "exterior",
@@ -1196,7 +1240,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Maletero Superior Cuerpo 1",
@@ -1205,7 +1250,7 @@
           "alto": 500,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -1213,7 +1258,11 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         },
         {
           "nombre": "Cuerpo 2: Cajonera Doble 4 Cajones",
@@ -1250,7 +1299,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Maletero Superior Cuerpo 2",
@@ -1259,7 +1309,7 @@
           "alto": 500,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -1267,7 +1317,11 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         },
         {
           "nombre": "Cuerpo 3: Ropa Corta y Pantalones",
@@ -1284,7 +1338,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Maletero Superior Cuerpo 3",
@@ -1293,7 +1348,7 @@
           "alto": 500,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -1301,7 +1356,11 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18
@@ -1536,7 +1595,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "cant_puertas": 2
         },
         {
           "nombre": "Armario Puertas Ergonómico Senior",
@@ -1557,7 +1617,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18
@@ -1594,7 +1655,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1100
+          "alto": 1100,
+          "tiene_parante_central": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -1678,7 +1740,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "superior",
@@ -1690,7 +1752,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         }
       ]
     },
@@ -1748,7 +1812,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -1760,7 +1824,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 2: Cajonera Inferior 3C",
@@ -1810,7 +1876,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -1822,7 +1888,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         }
       ],
       "cant_listones_zocalo": 1
@@ -1875,7 +1943,8 @@
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "corrediza",
-          "descuento_frontal": 80
+          "descuento_frontal": 80,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Maletero Superior Corredizo Izq",
@@ -1884,7 +1953,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -1896,7 +1965,11 @@
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "corrediza",
-          "descuento_frontal": 80
+          "descuento_frontal": 80,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         },
         {
           "nombre": "Cuerpo Der Cajonera 3C",
@@ -1938,7 +2011,8 @@
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "corrediza",
-          "descuento_frontal": 80
+          "descuento_frontal": 80,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Maletero Superior Corredizo Der",
@@ -1947,7 +2021,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -1959,7 +2033,11 @@
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "corrediza",
-          "descuento_frontal": 80
+          "descuento_frontal": 80,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18
@@ -2018,7 +2096,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2030,7 +2108,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 2: Colgado Central Sacos y Vestidos",
@@ -2060,7 +2140,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2072,7 +2152,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 3: Cajonera Inferior 3C",
@@ -2122,7 +2204,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2134,7 +2216,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         }
       ],
       "cant_listones_zocalo": 2
@@ -2193,7 +2277,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2205,7 +2289,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 2: Cajonera Dama 4 Cajones",
@@ -2255,7 +2341,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2267,7 +2353,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 3: Cajonera Varón 4 Cajones",
@@ -2317,7 +2405,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2329,7 +2417,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         },
         {
           "nombre": "Cuerpo 4: Colgado Trajes Varón & Pantalonero",
@@ -2359,7 +2449,7 @@
           "alto": 470,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -2371,7 +2461,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         }
       ],
       "cant_listones_zocalo": 3
@@ -2474,7 +2566,7 @@
       "ambiente": "Sala de Estar & TV",
       "edad_genero": "Familiar",
       "icono": "📺",
-      "descripcion": "Diseñado para Smart TV de 40 pulgadas (pantalla de 920mm): nicho central libre de 1050mm, base para consola/decodificador y columna librero de 500mm.",
+      "descripcion": "Diseñado para Smart TV de 40 pulgadas (pantalla de 920mm): consola multimedia baja de 450mm para decodificadores/consolas, nicho superior para TV y columna librero de 500mm.",
       "editable": false,
       "ancho_sugerido": 1550,
       "alto_sugerido": 1500,
@@ -2487,6 +2579,10 @@
         {
           "nombre": "Torre Librero / Adornos",
           "ancho_fijo": 500,
+          "columna_idx": 0,
+          "nivel_apilado": 0,
+          "alto": 1430,
+          "profundidad": 400,
           "tipo_interior": "repisas",
           "cant_repisas": 3,
           "tiene_fondo": true,
@@ -2496,27 +2592,44 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
-          "columna_idx": 0,
-          "nivel_apilado": 0,
-          "alto": 1430
+          "tiene_liston_post": true
         },
         {
-          "nombre": "Nicho TV 40\" y Consolas",
+          "nombre": "Mesa Consola Multimedia Baja TV 40\"",
           "ancho_proporcional": 1,
-          "tipo_interior": "carcasa",
-          "cant_repisas": 0,
+          "columna_idx": 1,
+          "nivel_apilado": 0,
+          "alto": 450,
+          "profundidad": 400,
+          "tipo_interior": "repisas",
+          "cant_repisas": 1,
+          "tiene_piso": true,
+          "tiene_techo": true,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Nicho Superior Pantalla TV 40\"",
+          "ancho_proporcional": 1,
           "columna_idx": 1,
-          "nivel_apilado": 0,
-          "alto": 1430
+          "nivel_apilado": 1,
+          "alto": 980,
+          "profundidad": 350,
+          "posicion_y": "posterior",
+          "tipo_interior": "carcasa",
+          "cant_repisas": 0,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -2533,7 +2646,7 @@
       "ambiente": "Sala de Estar & TV",
       "edad_genero": "Familiar",
       "icono": "📺",
-      "descripcion": "Para pantallas de 48 pulgadas (pantalla de 1080mm): vano central de 1250mm con soporte de barra de sonido y 2 columnas laterales simétricas de 300mm.",
+      "descripcion": "Para pantallas de 48 pulgadas (pantalla de 1080mm): consola multimedia inferior de 450mm con cajones y repisas para consolas/soundbar, nicho superior libre de 1250x1080mm y columnas laterales de repisas y puertas con repisas interiores.",
       "editable": false,
       "ancho_sugerido": 1850,
       "alto_sugerido": 1600,
@@ -2546,6 +2659,10 @@
         {
           "nombre": "Columna Izquierda Repisas",
           "ancho_fijo": 300,
+          "columna_idx": 0,
+          "nivel_apilado": 0,
+          "alto": 1530,
+          "profundidad": 400,
           "tipo_interior": "repisas",
           "cant_repisas": 3,
           "tiene_fondo": true,
@@ -2555,16 +2672,23 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
-          "columna_idx": 0,
-          "nivel_apilado": 0,
-          "alto": 1530
+          "tiene_liston_post": true
         },
         {
-          "nombre": "Nicho Central TV 48\" & Soundbar",
-          "ancho_proporcional": 1,
-          "tipo_interior": "carcasa",
-          "cant_repisas": 0,
+          "nombre": "Cajonera Baja Consola TV (2C)",
+          "ancho_fijo": 625,
+          "columna_idx": 1,
+          "sub_col_idx": 0,
+          "nivel_apilado": 0,
+          "alto": 450,
+          "profundidad": 400,
+          "tipo_interior": "cajonera",
+          "cant_cajones": 2,
+          "cajones_montaje": "exterior",
+          "cajones_tipo_corredera": "telescopica",
+          "cajones_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -2572,16 +2696,65 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Nicho Repisas Consolas & Audio",
+          "ancho_fijo": 625,
           "columna_idx": 1,
+          "sub_col_idx": 1,
           "nivel_apilado": 0,
-          "alto": 1530
+          "alto": 450,
+          "profundidad": 400,
+          "tipo_interior": "repisas",
+          "cant_repisas": 1,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "ancho_ranura_mdf": 4,
+          "prof_ranura_mdf": 8,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Nicho Superior Pantalla TV 48\" & Soundbar",
+          "ancho_proporcional": 1,
+          "columna_idx": 1,
+          "nivel_apilado": 1,
+          "alto": 1080,
+          "profundidad": 350,
+          "posicion_y": "posterior",
+          "tipo_interior": "carcasa",
+          "cant_repisas": 0,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "ancho_ranura_mdf": 4,
+          "prof_ranura_mdf": 8,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
         },
         {
           "nombre": "Columna Derecha Puertas",
           "ancho_fijo": 300,
+          "columna_idx": 2,
+          "nivel_apilado": 0,
+          "alto": 1530,
+          "profundidad": 400,
           "tipo_interior": "puertas",
-          "cant_repisas": 2,
+          "cant_repisas": 3,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "derecha",
+          "puertas_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -2589,10 +2762,7 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
-          "columna_idx": 2,
-          "nivel_apilado": 0,
-          "alto": 1530
+          "tiene_liston_post": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -2609,12 +2779,12 @@
       "ambiente": "Sala de Estar & TV",
       "edad_genero": "Familiar",
       "icono": "📺",
-      "descripcion": "Optimizado para televisores de 55 pulgadas (pantalla de 1240mm): nicho central de 1400mm, estantes para consola PS5/Xbox y columnas simétricas de 400mm con puertas y vitrina.",
+      "descripcion": "Optimizado para televisores de 55 pulgadas: consola inferior multimedia con cajonera y repisas para consolas PS5/Xbox/soundbar, nicho superior de 1400x1200mm y columnas simétricas de 400mm con puertas y vitrina.",
       "editable": false,
       "ancho_sugerido": 2200,
       "alto_sugerido": 1750,
       "prof_baja": 420,
-      "altura_zocalo": 80,
+      "altura_zocalo": 70,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 3,
       "material_resistencia": "Normal",
@@ -2622,53 +2792,98 @@
         {
           "nombre": "Columna Izquierda Audio & Juegos",
           "ancho_fijo": 400,
-          "tipo_interior": "puertas",
-          "cant_repisas": 3,
-          "tiene_fondo": true,
-          "tipo_fondo": "mdf",
-          "posicion_fondo_mdf": "delante_liston",
-          "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
-          "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1670
-        },
-        {
-          "nombre": "Nicho Central TV 55\" & Consolas",
-          "ancho_proporcional": 1,
-          "tipo_interior": "carcasa",
-          "cant_repisas": 0,
+          "alto": 1670,
+          "profundidad": 420,
+          "tipo_interior": "puertas",
+          "cant_repisas": 3,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "derecha",
+          "puertas_luz": 2,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Cajonera Baja Multimedia TV (2C)",
+          "ancho_fijo": 700,
           "columna_idx": 1,
+          "sub_col_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1670
+          "alto": 470,
+          "profundidad": 420,
+          "tipo_interior": "cajonera",
+          "cant_cajones": 2,
+          "cajones_montaje": "exterior",
+          "cajones_tipo_corredera": "telescopica",
+          "cajones_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Repisas Consolas & Soundbar",
+          "ancho_fijo": 700,
+          "columna_idx": 1,
+          "sub_col_idx": 1,
+          "nivel_apilado": 0,
+          "alto": 470,
+          "profundidad": 420,
+          "tipo_interior": "repisas",
+          "cant_repisas": 1,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Nicho Superior Pantalla TV 55\"",
+          "ancho_proporcional": 1,
+          "columna_idx": 1,
+          "nivel_apilado": 1,
+          "alto": 1200,
+          "profundidad": 350,
+          "posicion_y": "posterior",
+          "tipo_interior": "carcasa",
+          "cant_repisas": 0,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
         },
         {
           "nombre": "Columna Derecha Vitrina Iluminada",
           "ancho_fijo": 400,
+          "columna_idx": 2,
+          "nivel_apilado": 0,
+          "alto": 1670,
+          "profundidad": 420,
           "tipo_interior": "repisas",
           "cant_repisas": 3,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
-          "columna_idx": 2,
-          "nivel_apilado": 0,
-          "alto": 1670
+          "tiene_liston_post": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -2685,12 +2900,12 @@
       "ambiente": "Sala de Estar & TV",
       "edad_genero": "Familiar",
       "icono": "📺",
-      "descripcion": "Home Theater Master para pantallas de 65 pulgadas (pantalla de 1460mm): vano central amplio de 1650mm con panel pasacables y vitrinas laterales dobles para cristalería y colecciones.",
+      "descripcion": "Home Theater Master para televisores de 65 pulgadas: consola inferior multimedia con cajonera y repisas para audio/consolas, nicho amplio de 1650x1320mm y vitrinas laterales dobles para cristalería.",
       "editable": false,
       "ancho_sugerido": 2600,
       "alto_sugerido": 1900,
       "prof_baja": 450,
-      "altura_zocalo": 80,
+      "altura_zocalo": 70,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 4,
       "material_resistencia": "Normal",
@@ -2698,53 +2913,104 @@
         {
           "nombre": "Vitrina Lateral Izq Cristalería",
           "ancho_fijo": 475,
-          "tipo_interior": "puertas",
-          "cant_repisas": 4,
-          "tiene_fondo": true,
-          "tipo_fondo": "mdf",
-          "posicion_fondo_mdf": "delante_liston",
-          "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
-          "dist_ranura_mdf": 18,
-          "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1820
-        },
-        {
-          "nombre": "Nicho Central Master TV 65\"",
-          "ancho_proporcional": 1,
-          "tipo_interior": "carcasa",
-          "cant_repisas": 0,
+          "alto": 1820,
+          "profundidad": 450,
+          "tipo_interior": "puertas",
+          "cant_repisas": 4,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "derecha",
+          "puertas_luz": 2,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
+          "cant_puertas": 2
+        },
+        {
+          "nombre": "Cajonera Master TV (2C)",
+          "ancho_fijo": 825,
           "columna_idx": 1,
+          "sub_col_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1820
+          "alto": 500,
+          "profundidad": 450,
+          "tipo_interior": "cajonera",
+          "cant_cajones": 2,
+          "cajones_montaje": "exterior",
+          "cajones_tipo_corredera": "telescopica",
+          "cajones_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Repisas Audio / Decodificadores",
+          "ancho_fijo": 825,
+          "columna_idx": 1,
+          "sub_col_idx": 1,
+          "nivel_apilado": 0,
+          "alto": 500,
+          "profundidad": 450,
+          "tipo_interior": "repisas",
+          "cant_repisas": 1,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Nicho Superior Master TV 65\"",
+          "ancho_proporcional": 1,
+          "columna_idx": 1,
+          "nivel_apilado": 1,
+          "alto": 1320,
+          "profundidad": 350,
+          "posicion_y": "posterior",
+          "tipo_interior": "carcasa",
+          "cant_repisas": 0,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
         },
         {
           "nombre": "Vitrina Lateral Der Almacén",
           "ancho_fijo": 475,
+          "columna_idx": 2,
+          "nivel_apilado": 0,
+          "alto": 1820,
+          "profundidad": 450,
           "tipo_interior": "puertas",
           "cant_repisas": 4,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "derecha",
+          "puertas_luz": 2,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
-          "columna_idx": 2,
-          "nivel_apilado": 0,
-          "alto": 1820
+          "cant_puertas": 2
         }
       ],
       "mdf_metodo": "ranura",
@@ -2809,7 +3075,7 @@
       "alto_sugerido": 420,
       "prof_baja": 500,
       "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "retrans_zocalo": 50,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -2822,7 +3088,8 @@
           "tiene_techo": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 420
+          "alto": 420,
+          "tiene_parante_central": true
         }
       ],
       "espesor_melamina": 18,
@@ -2905,7 +3172,7 @@
       "prof_baja": 360,
       "prof_media": 280,
       "prof_alta": 320,
-      "altura_zocalo": 70,
+      "altura_zocalo": 80,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 2,
       "tipo_montaje": "exterior",
@@ -2989,7 +3256,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 300
+          "alto": 300,
+          "tiene_parante_central": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -3013,8 +3281,8 @@
       "prof_baja": 700,
       "prof_media": 300,
       "prof_alta": 600,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 60,
       "cant_listones_zocalo": 0,
       "tipo_montaje": "exterior",
       "luz_frentes": 2,
@@ -3073,8 +3341,8 @@
       "ancho_sugerido": 900,
       "alto_sugerido": 1600,
       "prof_baja": 280,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 60,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -3093,7 +3361,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1600
+          "alto": 1600,
+          "tiene_parante_central": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -3110,14 +3379,14 @@
       "ambiente": "Zona Gamer",
       "edad_genero": "Juvenil chicos",
       "icono": "👾",
-      "descripcion": "Estación de streaming y gaming integral (2400x2000x650mm). Columna 1: vitrina de coleccionables RGB (2000mm). Columna 2: escritorio ergonómico a 750mm con nicho libre de 1400x650mm para 2 pantallas/monitores gamer y puente aéreo superior con repisa de periféricos e iluminación RGB. Columna 3: torre CPU ventilada, cajonera de mandos y vitrina superior.",
+      "descripcion": "Estación de streaming y gaming integral (2400x2000x650mm). Columna 1: vitrina de coleccionables RGB con zócalo (2000mm). Columna 2: escritorio ergonómico a 750mm, nicho para 2 monitores (650mm) y puente aéreo reforzado al fondo con parante central anti-pandeo e iluminación RGB (600mm). Columna 3: cajonera de mandos inferior a ras de mesa (750mm), nicho CPU gamer central con ventilación (650mm) y vitrina superior (600mm).",
       "editable": false,
       "ancho_sugerido": 2400,
       "alto_sugerido": 2000,
       "prof_baja": 650,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
-      "cant_listones_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 35,
+      "cant_listones_zocalo": 2,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
         {
@@ -3138,7 +3407,9 @@
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
           "tiene_piso": true,
-          "tiene_zocalo": false
+          "tiene_zocalo": true,
+          "alto_zocalo": 80,
+          "retrans_zocalo": 35
         },
         {
           "nombre": "Mesa Escritorio Gamer Ergonómico",
@@ -3184,8 +3455,29 @@
           "alto": 600,
           "ancho_proporcional": 1,
           "profundidad": 350,
+          "posicion_y": "posterior",
           "tipo_interior": "repisas",
-          "cant_repisas": 1,
+          "parantes_tipo": "vertical",
+          "parantes": [
+            {
+              "posicion": 673,
+              "modo": "proporcional"
+            }
+          ],
+          "espacios_repisas": [
+            {
+              "cantidad": 1,
+              "modo": "proporcional",
+              "posiciones_fijas": [],
+              "sub_parantes": []
+            },
+            {
+              "cantidad": 1,
+              "modo": "proporcional",
+              "posiciones_fijas": [],
+              "sub_parantes": []
+            }
+          ],
           "tiene_piso": true,
           "tiene_techo": true,
           "tiene_fondo": true,
@@ -3198,22 +3490,10 @@
           "tiene_liston_post": true
         },
         {
-          "nombre": "Nicho Torre CPU Gamer con Ventilación",
+          "nombre": "Cajonera Base Periféricos & Mandos (3C)",
           "columna_idx": 2,
           "nivel_apilado": 0,
           "alto": 750,
-          "ancho_fijo": 500,
-          "profundidad": 650,
-          "tipo_interior": "carcasa",
-          "tiene_piso": true,
-          "tiene_techo": true,
-          "tiene_fondo": false
-        },
-        {
-          "nombre": "Cajonera Periféricos & Mandos (3C)",
-          "columna_idx": 2,
-          "nivel_apilado": 1,
-          "alto": 550,
           "ancho_fijo": 500,
           "profundidad": 650,
           "tipo_interior": "cajonera",
@@ -3221,6 +3501,8 @@
           "cajones_montaje": "exterior",
           "cajones_tipo_corredera": "telescopica",
           "cajones_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
@@ -3229,13 +3511,28 @@
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
-          "tiene_piso": true
+          "tiene_zocalo": true,
+          "alto_zocalo": 80,
+          "retrans_zocalo": 35
+        },
+        {
+          "nombre": "Nicho Torre CPU Gamer con Ventilación",
+          "columna_idx": 2,
+          "nivel_apilado": 1,
+          "alto": 650,
+          "ancho_fijo": 500,
+          "profundidad": 650,
+          "tipo_interior": "carcasa",
+          "cant_repisas": 0,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": false
         },
         {
           "nombre": "Vitrina Aérea Accesorios / Juegos",
           "columna_idx": 2,
           "nivel_apilado": 2,
-          "alto": 700,
+          "alto": 600,
           "ancho_fijo": 500,
           "profundidad": 650,
           "tipo_interior": "puertas",
@@ -3244,15 +3541,15 @@
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "derecha",
           "puertas_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
           "tiene_fondo": true,
           "tipo_fondo": "mdf",
           "posicion_fondo_mdf": "delante_liston",
           "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
-          "tiene_piso": true
+          "cant_puertas": 2
         }
       ],
       "mdf_metodo": "ranura",
@@ -3261,7 +3558,7 @@
       "espesor_melamina": 18,
       "tapacanto_frentes": "Grueso_2mm",
       "tapacanto_interior": "Delgado_0.5mm",
-      "tiene_zocalo": false
+      "tiene_zocalo": true
     },
     "cama_juvenil_cajones": {
       "id": "cama_juvenil_cajones",
@@ -3275,8 +3572,8 @@
       "ancho_sugerido": 2000,
       "alto_sugerido": 900,
       "prof_baja": 1050,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -3350,8 +3647,12 @@
           "tiene_fondo": true,
           "tipo_fondo": "panel",
           "es_respaldo_cama": true,
+          "span_columnas": true,
+          "posicion_y": "posterior",
+          "panel_tiene_listones_pared": false,
           "cant_listones_post": 0,
-          "tiene_liston_post": false
+          "tiene_liston_post": false,
+          "tiene_liston_amarre": false
         }
       ],
       "mdf_metodo": "ranura",
@@ -3368,7 +3669,7 @@
       "ambiente": "Ambiente Juvenil",
       "edad_genero": "Juvenil chicos",
       "icono": "🛹",
-      "descripcion": "Módulo combinado para habitación juvenil: columna abierta de 5 repisas para libros, consolas y trofeos (600mm), más clóset de ropa con cajonera de 2 gavetas (480mm), colgado con puertas (1120mm) y maletero superior (420mm).",
+      "descripcion": "Módulo combinado para habitación juvenil: columna abierta de 5 repisas para libros, consolas y trofeos (600mm), más clóset de ropa con 2 cajoneras independientes de 600mm (480mm), colgado con puertas (1120mm) y maletero superior (420mm).",
       "editable": false,
       "ancho_sugerido": 1800,
       "alto_sugerido": 2100,
@@ -3396,11 +3697,33 @@
           "tiene_liston_post": true
         },
         {
-          "nombre": "Cajonera Juvenil 2 Cajones",
+          "nombre": "Cajonera Juvenil Izq (2 Cajones)",
           "columna_idx": 1,
+          "sub_col_idx": 0,
           "nivel_apilado": 0,
           "alto": 480,
-          "ancho_proporcional": 1,
+          "ancho_fijo": 600,
+          "tipo_interior": "cajonera",
+          "cant_cajones": 2,
+          "cajones_montaje": "exterior",
+          "cajones_tipo_corredera": "telescopica",
+          "cajones_luz": 2,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "ancho_ranura_mdf": 4,
+          "prof_ranura_mdf": 8,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true
+        },
+        {
+          "nombre": "Cajonera Juvenil Der (2 Cajones)",
+          "columna_idx": 1,
+          "sub_col_idx": 1,
+          "nivel_apilado": 0,
+          "alto": 480,
+          "ancho_fijo": 600,
           "tipo_interior": "cajonera",
           "cant_cajones": 2,
           "cajones_montaje": "exterior",
@@ -3443,7 +3766,7 @@
           "alto": 420,
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "tiene_puertas": true,
           "puertas_montaje": "exterior",
           "puertas_posicion_bisagra": "doble",
@@ -3455,7 +3778,9 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "es_maletero": true,
+          "descripcion_interior": "Espacio para maletas, sábanas y mantas de temporada"
         }
       ],
       "mdf_metodo": "ranura",
@@ -3477,8 +3802,8 @@
       "ancho_sugerido": 1200,
       "alto_sugerido": 800,
       "prof_baja": 480,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -3548,8 +3873,8 @@
       "ancho_sugerido": 1100,
       "alto_sugerido": 780,
       "prof_baja": 450,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "tapacanto_frentes": "Grueso_2mm",
@@ -3623,8 +3948,8 @@
       "prof_baja": 500,
       "prof_media": 250,
       "prof_alta": 300,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 70,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "tipo_montaje": "exterior",
       "luz_frentes": 2,
@@ -3936,7 +4261,7 @@
       "ambiente": "Baño",
       "edad_genero": "Universal",
       "icono": "🚿",
-      "descripcion": "Mueble suspendido 100% en Melamina RH hidrófuga con corte en U para sifón, cajón amplio y botiquín con espejo LED.",
+      "descripcion": "Mueble suspendido 100% en Melamina RH hidrófuga: vanitorio bajo para lavamanos con sifón en U (550mm) y botiquín aéreo superior con espejo y repisas (650mm).",
       "editable": false,
       "ancho_sugerido": 900,
       "alto_sugerido": 1800,
@@ -3957,15 +4282,49 @@
       "led_ubicacion": "espejo",
       "modulos_sugeridos": [
         {
-          "nombre": "Vanitorio Sifón U",
+          "nombre": "Vanitorio Bajo Sifón U",
           "ancho_proporcional": 1,
-          "tipo_interior": "puertas",
-          "cant_repisas": 1,
-          "tiene_piso": true,
-          "tiene_techo": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1800
+          "alto": 550,
+          "profundidad": 480,
+          "tipo_interior": "puertas",
+          "cant_repisas": 1,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "doble",
+          "puertas_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": false,
+          "tipo_fondo": "ninguno",
+          "tiene_parante_central": true,
+          "cant_puertas": 2
+        },
+        {
+          "nombre": "Botiquín Espejo Aéreo LED",
+          "ancho_proporcional": 1,
+          "columna_idx": 0,
+          "nivel_apilado": 1,
+          "alto": 650,
+          "profundidad": 180,
+          "posicion_y": "posterior",
+          "tipo_interior": "puertas",
+          "cant_repisas": 2,
+          "tiene_puertas": true,
+          "puertas_montaje": "exterior",
+          "puertas_posicion_bisagra": "doble",
+          "puertas_luz": 2,
+          "tiene_piso": true,
+          "tiene_techo": true,
+          "tiene_fondo": true,
+          "tipo_fondo": "mdf",
+          "posicion_fondo_mdf": "delante_liston",
+          "grosor_mdf": 3,
+          "dist_ranura_mdf": 18,
+          "tiene_liston_post": true,
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18
@@ -3991,10 +4350,11 @@
           "nombre": "Cuerpo Vanitorio 2 Puertas",
           "ancho_proporcional": 1,
           "tipo_interior": "puertas",
-          "cant_repisas": 0,
+          "cant_repisas": 1,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 550
+          "alto": 550,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18,
@@ -4018,7 +4378,7 @@
       "prof_baja": 350,
       "prof_media": 350,
       "prof_alta": 350,
-      "altura_zocalo": 100,
+      "altura_zocalo": 80,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 3,
       "tipo_montaje": "exterior",
@@ -4065,7 +4425,8 @@
           "tiene_liston_post": true,
           "columna_idx": 1,
           "nivel_apilado": 0,
-          "alto": 2200
+          "alto": 2200,
+          "tiene_parante_central": true
         },
         {
           "nombre": "Columna Libros C",
@@ -4201,7 +4562,7 @@
       "alto_sugerido": 1000,
       "prof_baja": 280,
       "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "retrans_zocalo": 60,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -4220,7 +4581,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1000
+          "alto": 1000,
+          "tiene_parante_central": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -4334,7 +4696,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "cant_puertas": 2
         }
       ],
       "mdf_metodo": "ranura",
@@ -4356,8 +4719,8 @@
       "ancho_sugerido": 1200,
       "alto_sugerido": 750,
       "prof_baja": 600,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 60,
       "cant_listones_zocalo": 0,
       "material_resistencia": "Normal",
       "modulos_sugeridos": [
@@ -4423,15 +4786,15 @@
       "ambiente": "Oficina & Home Office",
       "edad_genero": "Adultos / Profesional",
       "icono": "💼",
-      "descripcion": "Estación ejecutiva de trabajo. Columna 1: pedestal archivador de 3 cajones a ras de mesa (650mm) y librero aéreo (1350mm). Columna 2: mesa ergonómica (650mm) y librero central (1350mm). Columna 3: torre archivador con puertas batientes (2000mm).",
+      "descripcion": "Estación ejecutiva de trabajo ergonómica. Columna 1: pedestal archivador de 3 cajones (650mm) con librero aéreo al fondo (350mm) dejando encimera frontal libre. Columna 2: escritorio despejado sin obstáculos para monitores (650mm). Columna 3: torre archivador con puertas batientes y 4 repisas (2100mm).",
       "editable": false,
       "ancho_sugerido": 2000,
       "alto_sugerido": 2100,
       "prof_baja": 650,
       "prof_media": 320,
       "prof_alta": 400,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 100,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "tipo_montaje": "exterior",
       "luz_frentes": 2,
@@ -4489,7 +4852,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "posicion_y": "posterior"
         },
         {
           "nombre": "Mesa Escritorio Ejecutivo Ergonómico",
@@ -4512,26 +4876,6 @@
           "tiene_zocalo": false,
           "alto_zocalo": 0,
           "cant_listones_post": 1
-        },
-        {
-          "nombre": "Módulo Aéreo Librero Central",
-          "columna_idx": 1,
-          "nivel_apilado": 1,
-          "alto": 1350,
-          "ancho_proporcional": 1,
-          "profundidad": 350,
-          "tipo_interior": "repisas",
-          "cant_repisas": 2,
-          "tiene_piso": true,
-          "tiene_techo": true,
-          "tiene_fondo": true,
-          "tipo_fondo": "mdf",
-          "posicion_fondo_mdf": "delante_liston",
-          "grosor_mdf": 3,
-          "ancho_ranura_mdf": 4,
-          "prof_ranura_mdf": 8,
-          "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
         },
         {
           "nombre": "Torre Archivador con Puertas",
@@ -4558,7 +4902,8 @@
           "tiene_liston_post": true,
           "tiene_zocalo": true,
           "alto_zocalo": 80,
-          "retrans_zocalo": 35
+          "retrans_zocalo": 35,
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18,
@@ -4683,7 +5028,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 900
+          "alto": 900,
+          "tiene_parante_central": true
         }
       ],
       "mdf_metodo": "ranura",
@@ -4725,7 +5071,9 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 1720
+          "alto": 1720,
+          "tiene_parante_central": true,
+          "cant_puertas": 2
         }
       ],
       "mdf_metodo": "ranura",
@@ -4815,8 +5163,8 @@
       "prof_baja": 650,
       "prof_media": 0,
       "prof_alta": 350,
-      "altura_zocalo": 0,
-      "retrans_zocalo": 0,
+      "altura_zocalo": 80,
+      "retrans_zocalo": 35,
       "cant_listones_zocalo": 0,
       "tipo_montaje": "exterior",
       "luz_frentes": 2,
@@ -4873,7 +5221,9 @@
           "dist_ranura_mdf": 18,
           "tiene_liston_post": true,
           "cant_listones_post": 2,
-          "ancho_liston_post": 80
+          "ancho_liston_post": 80,
+          "posicion_y": "posterior",
+          "cant_puertas": 2
         },
         {
           "nombre": "Armario Escobero y Jabonero RH",
@@ -4901,7 +5251,8 @@
           "tiene_zocalo": true,
           "alto_zocalo": 80,
           "retrans_zocalo": 35,
-          "puertas_liston_tope": "ambos"
+          "puertas_liston_tope": "ambos",
+          "cant_puertas": 2
         }
       ],
       "espesor_melamina": 18,
@@ -4980,7 +5331,7 @@
       "prof_baja": 650,
       "prof_media": 300,
       "prof_alta": 300,
-      "altura_zocalo": 100,
+      "altura_zocalo": 80,
       "retrans_zocalo": 50,
       "cant_listones_zocalo": 3,
       "tipo_montaje": "exterior",
@@ -5041,7 +5392,8 @@
           "ancho_ranura_mdf": 4,
           "prof_ranura_mdf": 8,
           "dist_ranura_mdf": 18,
-          "tiene_liston_post": true
+          "tiene_liston_post": true,
+          "tiene_parante_central": true
         }
       ],
       "espesor_melamina": 18
@@ -5140,7 +5492,7 @@
       "prof_baja": 450,
       "prof_media": 400,
       "prof_alta": 400,
-      "altura_zocalo": 100,
+      "altura_zocalo": 80,
       "retrans_zocalo": 35,
       "cant_listones_zocalo": 3,
       "tipo_montaje": "exterior",
@@ -5171,7 +5523,8 @@
           "tiene_liston_post": true,
           "columna_idx": 0,
           "nivel_apilado": 0,
-          "alto": 2100
+          "alto": 2100,
+          "tiene_parante_central": true
         }
       ],
       "espesor_melamina": 18

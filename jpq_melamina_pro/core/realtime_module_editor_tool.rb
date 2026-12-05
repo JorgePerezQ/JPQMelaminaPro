@@ -9,6 +9,7 @@
 # ==============================================================================
 
 require 'sketchup.rb'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class RealtimeModuleEditorTool
@@ -23,19 +24,19 @@ module JPQMelaminaPro
       @start_mouse_x = 0
       @start_mouse_y = 0
 
-      @orig_w = 600.0
-      @orig_h = 1800.0
-      @orig_d = 600.0
+      @orig_w = WorkshopConstants::MODULO_ANCHO_DEFAULT_MM
+      @orig_h = WorkshopConstants::MODULO_ALTO_DEFAULT_MM
+      @orig_d = WorkshopConstants::MODULO_PROF_DEFAULT_MM
 
-      @current_w = 600.0
-      @current_h = 1800.0
+      @current_w = WorkshopConstants::MODULO_ANCHO_DEFAULT_MM
+      @current_h = WorkshopConstants::MODULO_ALTO_DEFAULT_MM
 
-      @mueble_ancho = 2400.0
-      @mueble_alto = 2100.0
-      @max_ancho = 2400.0
-      @max_alto = 2100.0
-      @min_w = 150.0
-      @min_h = 150.0
+      @mueble_ancho = WorkshopConstants::MUEBLE_ANCHO_MAX_MM
+      @mueble_alto = WorkshopConstants::MUEBLE_ALTO_MAX_MM
+      @max_ancho = WorkshopConstants::MUEBLE_ANCHO_MAX_MM
+      @max_alto = WorkshopConstants::MUEBLE_ALTO_MAX_MM
+      @min_w = WorkshopConstants::MODULO_ANCHO_MIN_MM
+      @min_h = WorkshopConstants::MODULO_ALTO_MIN_MM
       @zocalo_h = 0.0
     end
 

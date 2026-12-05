@@ -98,6 +98,7 @@ const Preview3D = (function() {
     'Melamina Roble Natural 18mm': { base: [214, 166, 117], border: '#8C5B32', edge: '#B87A40' },
     'Melamina Gris Antracita 18mm': { base: [56, 62, 68], border: '#1E293B', edge: '#334155' },
     'Colchón Acolchado': { base: [241, 245, 249], border: '#94A3B8', edge: '#E2E8F0' },
+    'Almohada Confort': { base: [255, 255, 255], border: '#CBD5E1', edge: '#F8FAFC' },
     'Pantalla Monitor Gamer': { base: [15, 23, 42], border: '#0284C7', edge: '#38BDF8' },
     'Herraje Negro Mate': { base: [30, 41, 59], border: '#0F172A', edge: '#334155' }
   };
@@ -641,7 +642,17 @@ const Preview3D = (function() {
     const tieneZocaloGlobal = (d.tiene_zocalo === true || d.tiene_zocalo === 'true');
     const zocaloGlobalH = tieneZocaloGlobal ? (parseFloat(d.alto_zocalo) || 100) : 0;
 
+    // Identificar módulos que abarcan todas las columnas (span_columnas o es_respaldo_cama)
+    // Estos no deben inflar o desplazar el ancho de columnas individuales en la tarima base
+    const spanningIndices = new Set();
     modulos.forEach((m, idx) => {
+      if (m.span_columnas === true || m.span_columnas === 'true' || m.es_respaldo_cama === true || m.es_respaldo_cama === 'true') {
+        spanningIndices.add(idx);
+      }
+    });
+
+    modulos.forEach((m, idx) => {
+      if (spanningIndices.has(idx)) return;
       const cIdx = (m.columna_idx !== undefined && m.columna_idx !== null) ? m.columna_idx : idx;
       const nIdx = (m.nivel_apilado !== undefined && m.nivel_apilado !== null) ? m.nivel_apilado : 0;
       const scIdx = (m.sub_col_idx !== undefined && m.sub_col_idx !== null) ? m.sub_col_idx : idx;
@@ -691,9 +702,12 @@ const Preview3D = (function() {
         subItems.forEach(item => {
           const wMod = (item.m.ancho && item.m.ancho > 0) ? item.m.ancho : (wColMax / subItems.length);
           const hMod = (item.m.alto && item.m.alto > 0) ? item.m.alto : hNivel;
+          const profMod = item.m.profundidad || d.prof_total || 600;
+          const yPos = (item.m.posicion_y === 'posterior' || item.m.es_respaldo_cama) ? Math.max(0, (d.prof_total || 600) - profMod) : 0;
 
           mapeo[item.originalIdx] = {
             xPos: xAcumulado + xEnNivel,
+            yPos: yPos,
             zBaseStack: zAcumulado,
             wMod: wMod,
             hMod: hMod,
@@ -708,6 +722,40 @@ const Preview3D = (function() {
       });
 
       xAcumulado += wColMax;
+    });
+
+    // Mapear los módulos que abarcan todas las columnas (spanning / cabeceros de cama)
+    spanningIndices.forEach(idx => {
+      const m = modulos[idx];
+      const n = (m.nivel_apilado !== undefined && m.nivel_apilado !== null) ? m.nivel_apilado : 0;
+      const wTotalSpan = (m.ancho && m.ancho > 0) ? m.ancho : (xAcumulado > 0 ? xAcumulado : (d.ancho_total || 2000));
+      const hMod = (m.alto && m.alto > 0) ? m.alto : (d.alto_total || 900);
+      const profMod = m.profundidad || 18;
+      const yPos = (m.posicion_y === 'posterior' || m.es_respaldo_cama) ? Math.max(0, (d.prof_total || 1050) - profMod) : 0;
+
+      let zStack = 0;
+      if (n > 0) {
+        let maxZInferior = 0;
+        mapeo.forEach(geo => {
+          if (geo && geo.nivel < n) {
+            const zTop = geo.zBaseStack + geo.hMod;
+            if (zTop > maxZInferior) maxZInferior = zTop;
+          }
+        });
+        zStack = maxZInferior;
+      }
+
+      mapeo[idx] = {
+        xPos: 0,
+        yPos: yPos,
+        zBaseStack: zStack,
+        wMod: wTotalSpan,
+        hMod: hMod,
+        colIdx: 0,
+        nivel: n,
+        wCol: wTotalSpan,
+        esSpanning: true
+      };
     });
 
     return mapeo;
@@ -1069,6 +1117,7 @@ const Preview3D = (function() {
       const profMod = m.profundidad || d.prof_total || 600;
       const xMod = geom.xPos;
       const zStack = geom.zBaseStack;
+      const yMod = (geom.yPos !== undefined) ? geom.yPos : ((m.posicion_y === 'posterior' || m.es_respaldo_cama) ? Math.max(0, (d.prof_total || 1050) - profMod) : 0);
 
       // 1. ZÓCALO Y CARCASA ESTRUCTURAL (Laterales, Piso y Techo)
       // Si el zócalo es global, el módulo no duplica zócalo inferior individual
@@ -1087,7 +1136,7 @@ const Preview3D = (function() {
         ? window.calcularDimensionesCarcasa(m, t)
         : { profCarcasa: profMod, yCarcasaStart: 0, descuentaFrente: false };
       const profCarcasa = dimCarcasa.profCarcasa;
-      const yCarcasaStart = dimCarcasa.yCarcasaStart;
+      const yCarcasaStart = (dimCarcasa.yCarcasaStart || 0) + yMod;
 
       // Selector de Laterales (Costados): Si está desactivado, se retiran los laterales quedando vacío lateralmente
       const tieneLaterales = (m.tiene_laterales !== false && m.tiene_laterales !== 'false');
@@ -1357,7 +1406,7 @@ const Preview3D = (function() {
         // a effDistRanura (18mm estándar) del borde posterior.
         const effDistRanura = Math.max(18, distRanura || 18);
         const yListonAmarre = (tipoFondo === 'mdf' && posFondo === 'delante_liston')
-          ? (profMod - effDistRanura)
+          ? ((profMod - effDistRanura) + yMod)
           : (yCarcasaStart + profCarcasa - t);
         const espListon = (tipoFondo === 'mdf' && posFondo === 'delante_liston')
           ? effDistRanura
@@ -1460,11 +1509,11 @@ const Preview3D = (function() {
       }
 
       if (tipoFondo === 'panel' || (esModuloVacio && tieneFondo)) {
-        const tieneListonesPared = (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false');
+        const tieneListonesPared = (profMod > (2 * t)) && (m.panel_tiene_listones_pared !== false && m.panel_tiene_listones_pared !== 'false') && !m.es_respaldo_cama;
         const cantPanelList = Math.max(1, Math.min(4, parseInt(m.cant_listones_panel) || 2));
         const hListonPanel = Math.max(20, parseFloat(m.medida_liston_panel) || 80);
-        const yListon = profMod - t;
-        const yPanel = tieneListonesPared ? Math.max(0, profMod - (2 * t)) : (profMod - t);
+        const yListon = (profMod - t) + yMod;
+        const yPanel = (tieneListonesPared ? Math.max(0, profMod - (2 * t)) : (profMod - t)) + yMod;
 
         if (esModuloVacio) {
           // REGLA: Si no tiene laterales ni techo ni piso, el fondo panel abarca TODA la dimensión completa (ancho y alto total) del módulo
@@ -1578,15 +1627,19 @@ const Preview3D = (function() {
           const holguraMdf = 1.0;  // holgura térmica por lado (2mm total)
           const effDistRanura = Math.max(18, distRanura || 18);
           const hVanoPost = Math.max(0, hCarcasa - (tienePiso ? t : 0) - (tieneTecho ? t : 0));
+          const profRanuraInf = tienePiso ? profRanura : 0;
+          const profRanuraSup = tieneTecho ? profRanura : 0;
+          const holguraInf = tienePiso ? holguraMdf : 0;
+          const holguraSup = tieneTecho ? holguraMdf : 0;
           const wMdf = anchoInt + (2 * profRanura) - (2 * holguraMdf);
-          const hMdf = hVanoPost + (2 * profRanura) - (2 * holguraMdf);
+          const hMdf = hVanoPost + profRanuraInf + profRanuraSup - holguraInf - holguraSup;
           // Posición X: entra profRanura - holgura en el lateral izquierdo
           const xMdf = xMod + xOffsetInt - profRanura + holguraMdf;
-          // Posición Z: entra profRanura - holgura en el piso
-          const zMdf = zIntBase - profRanura + holguraMdf;
+          // Posición Z: entra profRanura - holgura en el piso si existe piso
+          const zMdf = zIntBase - profRanuraInf + holguraInf;
           prismas.push({
             x: xMdf,
-            y: profMod - effDistRanura - grosorMdf,
+            y: (profMod - effDistRanura - grosorMdf) + yMod,
             z: zMdf,
             dx: wMdf, dy: grosorMdf, dz: hMdf,
             mat: matMdf, name: `M${idx + 1} Fondo MDF Ranurado ${grosorMdf}mm (Retranqueo: ${effDistRanura}mm)`,
@@ -1595,7 +1648,7 @@ const Preview3D = (function() {
         } else {
           // Fondo sobrepuesto por detrás con las medidas completas del módulo
           prismas.push({
-            x: xMod, y: profMod, z: zStack,
+            x: xMod, y: profMod + yMod, z: zStack,
             dx: wMod, dy: grosorMdf, dz: hMod,
             mat: matMdf, name: `M${idx + 1} Fondo MDF Sobrepuesto ${grosorMdf}mm (${wMod}x${hMod}mm)`,
             moduloIndex: idx
@@ -1611,7 +1664,7 @@ const Preview3D = (function() {
         // Se ajusta de arriba para abajo: anclado en zTop, desciende altoFondoMel
         const zTopLocal = zIntBase + hVanoUtilLocal;
         const zFondoMel = zTopLocal - altoFondoMel;
-        const yMel = profMod - distFondoMel - t;
+        const yMel = (profMod - distFondoMel - t) + yMod;
 
         prismas.push({
           x: xMod + xOffsetInt, y: yMel, z: zFondoMel,
@@ -1625,13 +1678,15 @@ const Preview3D = (function() {
       const tipoInt = m.tipo_interior || 'carcasa';
       const hVanoUtil = Math.max(0, hCarcasa - (tienePiso ? t : 0) - (tieneTecho ? t : 0));
 
-      if (tipoInt === 'repisas') {
+      const tieneRepisas = (tipoInt === 'repisas' || ((tipoInt === 'puertas' || m.tiene_puertas) && (parseInt(m.cant_repisas) > 0 || (Array.isArray(m.parantes) && m.parantes.length > 0))));
+
+      if (tieneRepisas) {
         const geo = (typeof window.calcularDivisionesYEspaciosModulo === 'function')
           ? window.calcularDivisionesYEspaciosModulo(m, t)
           : null;
 
         if (geo) {
-          const yStart = (geo.profInfo && geo.profInfo.yStart !== undefined) ? geo.profInfo.yStart : 20;
+          const yStart = ((geo.profInfo && geo.profInfo.yStart !== undefined) ? geo.profInfo.yStart : 20) + yMod;
           const dyRep = (geo.profInfo && geo.profInfo.profUtil) ? geo.profInfo.profUtil : (profMod - yStart);
 
           // A. Parantes Principales (Verticales u Horizontales)
@@ -1705,7 +1760,7 @@ const Preview3D = (function() {
             const profInfoFallback = (typeof window.calcularProfundidadUtilInterior === 'function')
               ? window.calcularProfundidadUtilInterior(m, t)
               : { profUtil: Math.max(100, profMod - 20), yStart: 20 };
-            const yRep = profInfoFallback.yStart;
+            const yRep = profInfoFallback.yStart + yMod;
             const profRep = profInfoFallback.profUtil;
 
             for (let r = 1; r <= cantRep; r++) {
@@ -2344,12 +2399,19 @@ const Preview3D = (function() {
     // VISUALIZACIÓN ERGONÓMICA DE MOBILIARIO REALISTA EN 3D
     // =========================================================================
 
-    // 1. Tipología Cama con Cajonera: Somier con Colchón 1.5 Plazas
-    const esMuebleCama = (d.nombre && d.nombre.toLowerCase().includes('cama')) || (d.id && d.id.includes('cama'));
+    // 1. Tipología Cama con Cajonera: Somier con Colchón 1.5 Plazas y Almohada Ergonómica
+    const esMuebleCama = (d.nombre && d.nombre.toLowerCase().includes('cama')) ||
+                         (d.id && d.id.includes('cama')) ||
+                         (modulos && modulos.some(m => (m.nombre && (m.nombre.toLowerCase().includes('cama') || m.nombre.toLowerCase().includes('somier'))) || m.es_respaldo_cama));
     if (esMuebleCama && !prismas.some(p => p.esColchon)) {
-      const zCamaBase = 400; // Altura estándar de la tarima somier
+      let zCamaBase = 400; // Altura estándar de la tarima somier
+      const modTarima = modulos.find(m => m.nivel_apilado === 0 && (m.alto && m.alto > 0));
+      if (modTarima) zCamaBase = modTarima.alto;
+
       const wCama = Math.max(800, (d.ancho_total || 2000) - 40);
       const dCama = Math.max(600, (d.prof_total || 1050) - 50);
+
+      // Colchón Acolchado Ergonómico
       prismas.push({
         x: 20,
         y: 20,
@@ -2362,6 +2424,35 @@ const Preview3D = (function() {
         moduloIndex: -1,
         esColchon: true
       });
+
+      // Almohada Ergonómica Confort
+      prismas.push({
+        x: 40,
+        y: dCama - 360,
+        z: zCamaBase + 200,
+        dx: Math.min(800, (wCama / 2) - 20),
+        dy: 340,
+        dz: 80,
+        mat: 'Almohada Confort',
+        name: 'Almohada Ergonómica Confort 1',
+        moduloIndex: -1,
+        esColchon: true
+      });
+
+      if (wCama >= 1400) {
+        prismas.push({
+          x: (wCama / 2) + 20,
+          y: dCama - 360,
+          z: zCamaBase + 200,
+          dx: Math.min(800, (wCama / 2) - 40),
+          dy: 340,
+          dz: 80,
+          mat: 'Almohada Confort',
+          name: 'Almohada Ergonómica Confort 2',
+          moduloIndex: -1,
+          esColchon: true
+        });
+      }
     }
 
     // 2. Tipología Setup Gamer: Dual Monitors 27" en el Nicho de Pantallas
@@ -2924,11 +3015,12 @@ const Preview3D = (function() {
     const wMod = geom.wMod;
     const hMod = m.alto || d.alto_total || 2100;
     const profMod = m.profundidad || d.prof_total || 600;
+    const yOffset = (geom.yPos !== undefined) ? geom.yPos : ((m.posicion_y === 'posterior' || m.es_respaldo_cama) ? Math.max(0, (d.prof_total || 600) - profMod) : 0);
 
-    const p1 = proyectar(xOffset, 0, zOffset);
-    const p2 = proyectar(xOffset + wMod, 0, zOffset);
-    const p3 = proyectar(xOffset + wMod, 0, zOffset + hMod);
-    const p4 = proyectar(xOffset, 0, zOffset + hMod);
+    const p1 = proyectar(xOffset, yOffset, zOffset);
+    const p2 = proyectar(xOffset + wMod, yOffset, zOffset);
+    const p3 = proyectar(xOffset + wMod, yOffset, zOffset + hMod);
+    const p4 = proyectar(xOffset, yOffset, zOffset + hMod);
 
     ctx.save();
     ctx.strokeStyle = '#F59E0B'; // Ámbar PrimeNG
@@ -3069,7 +3161,8 @@ const Preview3D = (function() {
     const colsVistas = new Set();
     modulos.forEach((m, idx) => {
       const geom = geomMapeo[idx];
-      if (!geom || colsVistas.has(geom.colIdx)) return;
+      if (!geom || colsVistas.has(geom.colIdx) || geom.esSpanning) return;
+      colsVistas.add(geom.colIdx);
       const wColCota = geom.wCol || geom.wMod;
       const p1 = proyectar(geom.xPos, 0, d.alto_total + 40);
       const p2 = proyectar(geom.xPos + wColCota, 0, d.alto_total + 40);
@@ -3124,8 +3217,9 @@ const Preview3D = (function() {
     const z1 = z0 + hMod;
 
     const profMod = (m && m.profundidad > 0) ? m.profundidad : (d.prof_total || 600);
-    const y0 = 0;
-    const y1 = profMod;
+    const yOffset = (geom.yPos !== undefined) ? geom.yPos : ((m.posicion_y === 'posterior' || m.es_respaldo_cama) ? Math.max(0, (d.prof_total || 600) - profMod) : 0);
+    const y0 = yOffset;
+    const y1 = yOffset + profMod;
 
     const vista = camera.vistaActual || 'iso';
     const colorSel = isDark ? '#FBBF24' : '#D97706'; // Ámbar PrimeNG

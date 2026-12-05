@@ -29,6 +29,8 @@ rescue => _e
   # Ignorar si no se puede escribir
 end
 
+require_relative 'core/constants'
+
 module JPQMelaminaPro
   class SpatialMatrixBuilder
     class << self
@@ -48,8 +50,8 @@ module JPQMelaminaPro
           ancho_total_num = params['ancho_total'].to_f
           alto_total_num  = params['alto_total'].to_f
           prof_total_num  = params['prof_total'].to_f
-          t_num           = (params['espesor'] && params['espesor'].to_f > 0) ? params['espesor'].to_f : 18.0
-          zocalo_num      = (params['altura_zocalo'] && params['altura_zocalo'].to_f >= 0) ? params['altura_zocalo'].to_f : 100.0
+          t_num           = (params['espesor'] && params['espesor'].to_f > 0) ? params['espesor'].to_f : WorkshopConstants::ESPESOR_MELAMINA_18MM
+          zocalo_num      = (params['altura_zocalo'] && params['altura_zocalo'].to_f >= 0) ? params['altura_zocalo'].to_f : WorkshopConstants::ZOCALO_ALTURA_GLOBAL_MM
 
           ancho_total = ancho_total_num.mm
           alto_total  = alto_total_num.mm
@@ -95,11 +97,11 @@ module JPQMelaminaPro
           prof_alta  = prof_alta_num.mm
 
           # Parámetros dinámicos de frentes, luces y fondo
-          luz_frentes_num  = (params['luz_frentes'] && params['luz_frentes'].to_f > 0) ? params['luz_frentes'].to_f : 2.0
+          luz_frentes_num  = (params['luz_frentes'] && params['luz_frentes'].to_f > 0) ? params['luz_frentes'].to_f : WorkshopConstants::CAJON_LUZ_DEFAULT_MM
           tipo_montaje     = params['tipo_montaje'] || 'exterior' # 'exterior', 'medio', 'interior'
           tipo_corredera   = params['tipo_corredera'] || 'telescopica'
-          dist_ranura_num  = (params['distancia_ranura'] && params['distancia_ranura'].to_f > 0) ? params['distancia_ranura'].to_f : 18.0
-          prof_ranura_num  = (params['prof_ranura'] && params['prof_ranura'].to_f > 0) ? params['prof_ranura'].to_f : 8.0
+          dist_ranura_num  = (params['distancia_ranura'] && params['distancia_ranura'].to_f > 0) ? params['distancia_ranura'].to_f : WorkshopConstants::RANURA_FONDO_DISTANCIA_MM
+          prof_ranura_num  = (params['prof_ranura'] && params['prof_ranura'].to_f > 0) ? params['prof_ranura'].to_f : WorkshopConstants::RANURA_FONDO_PROFUNDIDAD_MM
           cant_amarres     = (params['cant_amarres'] && params['cant_amarres'].to_i > 0) ? params['cant_amarres'].to_i : 2
 
           # Materiales seleccionados dinámicamente por el usuario
@@ -124,7 +126,7 @@ module JPQMelaminaPro
           dict_padre['material'] = mat_estructura
 
           # 1. ZÓCALO CONTINUO UNIFICADO (con altura y retranqueo dinámico)
-          retranqueo_zocalo = (params['retranqueo_zocalo'] || 40.0).to_f.mm
+          retranqueo_zocalo = (params['retranqueo_zocalo'] || WorkshopConstants::ZOCALO_RETRANQUEO_GLOBAL_MM).to_f.mm
           if zocalo_num > 0
             CabinetBuilder.crear_panel(
               grupo_matriz, 'Zócalo Frontal Unificado',
@@ -135,9 +137,9 @@ module JPQMelaminaPro
                 'pieza_nombre' => 'Zócalo Frontal Continuo', 'material' => mat_estructura,
                 'resistencia' => resistencia,
                 'largo_bruto_mm' => ancho_total_num, 'ancho_bruto_mm' => zocalo_num, 'espesor_mm' => t_num,
-                'largo_neto_mm' => ancho_total_num - 1.0, 'ancho_neto_mm' => zocalo_num - 1.0,
+                'largo_neto_mm' => ancho_total_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                 'cantidad' => 1, 'veta' => 'longitudinal',
-                'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                 'ranura' => 'Ninguna'
               }
             )
@@ -169,9 +171,9 @@ module JPQMelaminaPro
               'pieza_nombre' => 'Piso Base Continuo', 'material' => mat_estructura,
               'resistencia' => resistencia,
               'largo_bruto_mm' => ancho_total_num, 'ancho_bruto_mm' => prof_baja_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => ancho_total_num - 1.0, 'ancho_neto_mm' => prof_baja_num - 1.0,
+              'largo_neto_mm' => ancho_total_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => prof_baja_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ninguna'
             }
           )
@@ -187,9 +189,9 @@ module JPQMelaminaPro
               'pieza_nombre' => 'Costado Exterior Izquierdo', 'material' => mat_estructura,
               'resistencia' => resistencia,
               'largo_bruto_mm' => alto_total_num - zocalo_num, 'ancho_bruto_mm' => prof_total_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => alto_total_num - zocalo_num - 2.5, 'ancho_neto_mm' => prof_total_num - 1.0,
+              'largo_neto_mm' => alto_total_num - zocalo_num - WorkshopConstants::PANEL_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => prof_total_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => "R (Ranura 4x#{prof_ranura_num.to_i}mm a #{dist_ranura_num.to_i}mm)"
             }
           )
@@ -205,7 +207,7 @@ module JPQMelaminaPro
               'largo_bruto_mm' => alto_total_num - zocalo_num, 'ancho_bruto_mm' => prof_total_num, 'espesor_mm' => t_num,
               'largo_neto_mm' => alto_total_num - zocalo_num - 2.5, 'ancho_neto_mm' => prof_total_num - 1.0,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::PANEL_CANTO_2MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => "R (Ranura 4x#{prof_ranura_num.to_i}mm a #{dist_ranura_num.to_i}mm)"
             }
           )
@@ -220,9 +222,9 @@ module JPQMelaminaPro
               'pieza_nombre' => 'Techo Superior Continuo', 'material' => mat_estructura,
               'resistencia' => resistencia,
               'largo_bruto_mm' => ancho_total_num, 'ancho_bruto_mm' => prof_alta_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => ancho_total_num - 1.0, 'ancho_neto_mm' => prof_alta_num - 1.0,
+              'largo_neto_mm' => ancho_total_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => prof_alta_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ninguna'
             }
           )
@@ -238,9 +240,9 @@ module JPQMelaminaPro
               'pieza_nombre' => 'Piso Divisorio Maleteros', 'material' => mat_estructura,
               'resistencia' => resistencia,
               'largo_bruto_mm' => ancho_total_num - (2 * t_num), 'ancho_bruto_mm' => prof_alta_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => ancho_total_num - (2 * t_num) - 2.0, 'ancho_neto_mm' => prof_alta_num - 1.0,
+              'largo_neto_mm' => ancho_total_num - (2 * t_num) - WorkshopConstants::REFILADO_POR_BORDE_MM, 'ancho_neto_mm' => prof_alta_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ninguna'
             }
           )
@@ -284,9 +286,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "Parante Divisorio #{i + 1}", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => alto_total_num - zocalo_num - (2 * t_num), 'ancho_bruto_mm' => prof_baja_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => alto_total_num - zocalo_num - (2 * t_num) - 2.0, 'ancho_neto_mm' => prof_baja_num - 1.0,
+                  'largo_neto_mm' => alto_total_num - zocalo_num - (2 * t_num) - WorkshopConstants::REFILADO_POR_BORDE_MM, 'ancho_neto_mm' => prof_baja_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -316,7 +318,7 @@ module JPQMelaminaPro
               'tipo' => params['mdf_metodo'] || 'ranura',
               'prof_ranura' => prof_ranura_num,
               'dist_ranura' => dist_ranura_num,
-              'espesor_fondo' => (params['espesor_mdf'] || 3.0).to_f,
+              'espesor_fondo' => (params['espesor_mdf'] || WorkshopConstants::ESPESOR_MDF_FONDO_3MM).to_f,
               'cantidad_amarres' => cant_amarres
             })
           end
@@ -373,9 +375,9 @@ module JPQMelaminaPro
         dict['espesor_mm'] = t_num
         dict['largo_bruto_mm'] = alto_puerta_num
         dict['ancho_bruto_mm'] = ancho_puerta_num
-        dict['largo_neto_mm'] = alto_puerta_num - 4.0
-        dict['ancho_neto_mm'] = ancho_puerta_num - 4.0
-        dict['canto_L1'] = 2.0; dict['canto_L2'] = 2.0; dict['canto_A1'] = 2.0; dict['canto_A2'] = 2.0
+        dict['largo_neto_mm'] = alto_puerta_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM
+        dict['ancho_neto_mm'] = ancho_puerta_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM
+        dict['canto_L1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_L2'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A2'] = WorkshopConstants::PUERTA_CANTO_MM
         dict['cantidad'] = 1
         dict['Tipo_Montaje'] = montaje
         dict['Luz_Frente'] = luz_mm
@@ -409,9 +411,9 @@ module JPQMelaminaPro
               'pieza_nombre' => "Panel Falso Pasacables TV", 'material' => mat_est,
               'resistencia' => resistencia,
               'largo_bruto_mm' => alto.to_mm, 'ancho_bruto_mm' => ancho_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => alto.to_mm - 1.0, 'ancho_neto_mm' => ancho_num - 1.0,
+              'largo_neto_mm' => alto.to_mm - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => ancho_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ranura Pasacables 200x30mm'
             }
           )
@@ -426,9 +428,9 @@ module JPQMelaminaPro
               'pieza_nombre' => "Panel Soporte Espejo LED", 'material' => mat_est,
               'resistencia' => resistencia,
               'largo_bruto_mm' => alto.to_mm, 'ancho_bruto_mm' => ancho_num, 'espesor_mm' => t_num,
-              'largo_neto_mm' => alto.to_mm - 1.0, 'ancho_neto_mm' => ancho_num - 1.0,
+              'largo_neto_mm' => alto.to_mm - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => ancho_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ranura Perfil LED 17x7mm Perimetral'
             }
           )
@@ -445,10 +447,10 @@ module JPQMelaminaPro
                 'modulo_id' => modulo_id, 'pieza_id' => "#{modulo_id}-REPI-#{x.to_mm.to_i}-#{r + 1}",
                 'pieza_nombre' => "Repisa Abierta #{ancho_num.to_i}mm", 'material' => mat_est,
                 'resistencia' => resistencia,
-                'largo_bruto_mm' => ancho_num, 'ancho_bruto_mm' => prof_num - 10.0, 'espesor_mm' => t_num,
-                'largo_neto_mm' => ancho_num - 2.0, 'ancho_neto_mm' => prof_num - 11.0,
+                'largo_bruto_mm' => ancho_num, 'ancho_bruto_mm' => prof_num - WorkshopConstants::RETROCESO_REPISA_FONDO_MM, 'espesor_mm' => t_num,
+                'largo_neto_mm' => ancho_num - WorkshopConstants::REPISA_NETO_DESCUENTO_MM, 'ancho_neto_mm' => prof_num - WorkshopConstants::REPISA_NETO_DESCUENTO_PROF_MM,
                 'cantidad' => 1, 'veta' => 'longitudinal',
-                'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                 'ranura' => 'Ninguna'
               }
             )
@@ -464,8 +466,8 @@ module JPQMelaminaPro
 
         case tipo
         when 'mesa_escritorio', 'mesa_gamer'
-          espesor_mesa = (ancho_num >= 1000.0 || tipo == 'mesa_gamer') ? (t * 2) : t
-          espesor_mesa_num = (ancho_num >= 1000.0 || tipo == 'mesa_gamer') ? (t_num * 2) : t_num
+          espesor_mesa = (ancho_num >= WorkshopConstants::MESA_ANCHO_UMBRAL_MM || tipo == 'mesa_gamer') ? (t * 2) : t
+          espesor_mesa_num = (ancho_num >= WorkshopConstants::MESA_ANCHO_UMBRAL_MM || tipo == 'mesa_gamer') ? (t_num * 2) : t_num
 
           CabinetBuilder.crear_panel(
             parent, "Mesa Cubierta #{ancho_num.to_i}mm",
@@ -476,9 +478,9 @@ module JPQMelaminaPro
               'pieza_nombre' => "Cubierta de Mesa #{espesor_mesa_num.to_i}mm", 'material' => mat_fre,
               'resistencia' => resistencia,
               'largo_bruto_mm' => ancho_num, 'ancho_bruto_mm' => prof_num, 'espesor_mm' => espesor_mesa_num,
-              'largo_neto_mm' => ancho_num - 4.0, 'ancho_neto_mm' => prof_num - 4.0,
+              'largo_neto_mm' => ancho_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => prof_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+              'canto_L1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_L2' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A2' => WorkshopConstants::PUERTA_CANTO_MM,
               'ranura' => 'Ninguna'
             }
           )
@@ -486,16 +488,16 @@ module JPQMelaminaPro
           # Faldón estructural
           CabinetBuilder.crear_panel(
             parent, "Faldón Arriostrador",
-            x, prof - 80.mm, z + alto - espesor_mesa - 300.mm,
-            ancho, t, 300.mm,
+            x, prof - WorkshopConstants::FALDON_RETROCESO_MM.mm, z + alto - espesor_mesa - WorkshopConstants::FALDON_ALTO_MM.mm,
+            ancho, t, WorkshopConstants::FALDON_ALTO_MM.mm,
             {
               'modulo_id' => modulo_id, 'pieza_id' => "#{modulo_id}-FALDON-#{x.to_mm.to_i}",
               'pieza_nombre' => "Faldón Anti-Bamboleo", 'material' => mat_est,
               'resistencia' => resistencia,
-              'largo_bruto_mm' => ancho_num, 'ancho_bruto_mm' => 300.0, 'espesor_mm' => t_num,
-              'largo_neto_mm' => ancho_num - 1.0, 'ancho_neto_mm' => 299.0,
+              'largo_bruto_mm' => ancho_num, 'ancho_bruto_mm' => WorkshopConstants::FALDON_ALTO_MM, 'espesor_mm' => t_num,
+              'largo_neto_mm' => ancho_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => WorkshopConstants::FALDON_ALTO_MM - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
               'cantidad' => 1, 'veta' => 'longitudinal',
-              'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+              'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
               'ranura' => 'Ninguna'
             }
           )
@@ -534,14 +536,14 @@ module JPQMelaminaPro
             dict['espesor_mm'] = t_num
             dict['largo_bruto_mm'] = ancho_frente_num
             dict['ancho_bruto_mm'] = alto_frente_num
-            dict['largo_neto_mm'] = ancho_frente_num - 4.0
-            dict['ancho_neto_mm'] = alto_frente_num - 4.0
-            dict['canto_L1'] = 2.0; dict['canto_L2'] = 2.0; dict['canto_A1'] = 2.0; dict['canto_A2'] = 2.0
+            dict['largo_neto_mm'] = ancho_frente_num - WorkshopConstants::CAJON_NETO_DESCUENTO_MM
+            dict['ancho_neto_mm'] = alto_frente_num - WorkshopConstants::CAJON_NETO_DESCUENTO_MM
+            dict['canto_L1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_L2'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A2'] = WorkshopConstants::PUERTA_CANTO_MM
             dict['cantidad'] = 1
             dict['Tipo_Montaje'] = montaje
             dict['Luz_Frente'] = luz_mm
             dict['Tipo_Herraje'] = 'corredera_telescopica'
-            dict['Profundidad_Corredera'] = prof_num - 50.0
+            dict['Profundidad_Corredera'] = prof_num - WorkshopConstants::CAJON_PROF_CORREDERA_DESCUENTO_MM
             dict['Transformacion_Original'] = grupo_cajon.transformation.to_a.to_json
           end
 
@@ -576,9 +578,9 @@ module JPQMelaminaPro
             dict['espesor_mm'] = t_num
             dict['largo_bruto_mm'] = alto_p_num
             dict['ancho_bruto_mm'] = ancho_p_num
-            dict['largo_neto_mm'] = alto_p_num - 4.0
-            dict['ancho_neto_mm'] = ancho_p_num - 4.0
-            dict['canto_L1'] = 2.0; dict['canto_L2'] = 2.0; dict['canto_A1'] = 2.0; dict['canto_A2'] = 2.0
+            dict['largo_neto_mm'] = alto_p_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM
+            dict['ancho_neto_mm'] = ancho_p_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM
+            dict['canto_L1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_L2'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A1'] = WorkshopConstants::PUERTA_CANTO_MM; dict['canto_A2'] = WorkshopConstants::PUERTA_CANTO_MM
             dict['cantidad'] = 1
             dict['Tipo_Montaje'] = montaje
             dict['Tipo_Herraje'] = 'bisagra_batiente'
@@ -639,7 +641,7 @@ module JPQMelaminaPro
             modulos_data = [{
               'id' => 1, 'nombre' => 'Módulo 1',
               'ancho' => ancho_total_num, 'alto' => alto_total_num, 'profundidad' => prof_total_num,
-              'tiene_zocalo' => true, 'alto_zocalo' => 100.0, 'cant_listones' => 2,
+              'tiene_zocalo' => true, 'alto_zocalo' => WorkshopConstants::ZOCALO_ALTURA_GLOBAL_MM, 'cant_listones' => 2,
               'tipo_interior' => 'carcasa', 'cant_repisas' => 0
             }]
           end
@@ -681,10 +683,10 @@ module JPQMelaminaPro
           cols_ordenadas = columnas_map.keys.sort.map { |c_k| [c_k, columnas_map[c_k]] }
 
           tiene_zocalo_global = (params['tiene_zocalo'] == true || params['tiene_zocalo'] == 'true')
-          zocalo_global_h_num = tiene_zocalo_global ? ((params['alto_zocalo'] || params['altura_zocalo'] || 100.0).to_f) : 0.0
+          zocalo_global_h_num = tiene_zocalo_global ? ((params['alto_zocalo'] || params['altura_zocalo'] || WorkshopConstants::ZOCALO_ALTURA_GLOBAL_MM).to_f) : 0.0
           zocalo_global_h = zocalo_global_h_num.mm
           cant_listones_global = (params['cant_listones'] || params['cant_listones_internos'] || 2).to_i
-          retrans_zocalo_global_num = (params['retrans_zocalo'] != nil && params['retrans_zocalo'] != '') ? params['retrans_zocalo'].to_f : 35.0
+          retrans_zocalo_global_num = (params['retrans_zocalo'] != nil && params['retrans_zocalo'] != '') ? params['retrans_zocalo'].to_f : WorkshopConstants::ZOCALO_RETRANQUEO_GLOBAL_MM
           retrans_zocalo_global = retrans_zocalo_global_num.mm
 
           mapeo_espacial = {}
@@ -709,7 +711,7 @@ module JPQMelaminaPro
               w_nivel = sub_items.inject(0.0) { |sum, it| sum + (it['data']['ancho'] ? it['data']['ancho'].to_f : 0.0) }
               w_col_max = w_nivel if w_nivel > w_col_max
             end
-            w_col_max = 600.0 if w_col_max <= 0.0
+            w_col_max = WorkshopConstants::MODULO_ANCHO_DEFAULT_MM if w_col_max <= 0.0
 
             # REGLA ERGONÓMICA: Si la columna a nivel de piso (n=0) tiene_piso == false (vano libre piernas/silla o lavadora),
             # los laterales descansan directamente en el suelo (Z = 0) y NO se elevan sobre el zócalo.
@@ -750,7 +752,7 @@ module JPQMelaminaPro
             grupo_zocalo = grupo_composicion.entities.add_group
             grupo_zocalo.name = "Zócalo Inferior [#{ancho_total_num.to_i}x#{prof_total_num.to_i}x#{zocalo_global_h_num.to_i}mm]"
 
-            prof_trans_num = [prof_total_num - retrans_zocalo_global_num - (2 * t_num), 10.0].max
+            prof_trans_num = [prof_total_num - retrans_zocalo_global_num - (2 * t_num), WorkshopConstants::MODULO_PROF_MIN_MM].max
             prof_trans = prof_trans_num.mm
 
             if columnas_sin_piso.empty?
@@ -764,9 +766,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => 'Zócalo Frontal Continuo', 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => ancho_total_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => ancho_total_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num - 1.0,
+                  'largo_neto_mm' => ancho_total_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -796,9 +798,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => 'Zócalo Lateral Izquierdo', 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => prof_trans_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => prof_trans_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num,
+                  'largo_neto_mm' => prof_trans_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -812,9 +814,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => 'Zócalo Lateral Derecho', 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => prof_trans_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => prof_trans_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num,
+                  'largo_neto_mm' => prof_trans_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -888,9 +890,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "Zócalo Frontal Pedestal (Col #{c_id})", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => w_c_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => w_c_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num - 1.0,
+                    'largo_neto_mm' => w_c_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'ranura' => 'Ninguna'
                   }
                 )
@@ -920,9 +922,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "Zócalo Lateral Izq (Col #{c_id})", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => prof_trans_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => prof_trans_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num,
+                    'largo_neto_mm' => prof_trans_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                     'ranura' => 'Ninguna'
                   }
                 )
@@ -936,9 +938,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "Zócalo Lateral Der (Col #{c_id})", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => prof_trans_num, 'ancho_bruto_mm' => zocalo_global_h_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => prof_trans_num - 1.0, 'ancho_neto_mm' => zocalo_global_h_num,
+                    'largo_neto_mm' => prof_trans_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_global_h_num,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                     'ranura' => 'Ninguna'
                   }
                 )
@@ -985,19 +987,19 @@ module JPQMelaminaPro
             # A1. Zócalo y Listones
             # Si el zócalo global está activo, los módulos no duplican zócalo inferior
             tiene_zocalo = tiene_zocalo_global ? false : (m_data['tiene_zocalo'] == true || m_data['tiene_zocalo'] == 'true')
-            zocalo_h_num = tiene_zocalo ? (m_data['alto_zocalo'] || 100.0).to_f : 0.0
+            zocalo_h_num = tiene_zocalo ? (m_data['alto_zocalo'] || WorkshopConstants::ZOCALO_ALTURA_GLOBAL_MM).to_f : 0.0
             zocalo_h = zocalo_h_num.mm
             cant_listones = (m_data['cant_listones'] || 2).to_i
-            retrans_zocalo_num = (m_data['retrans_zocalo'] || m_data['retransporte_zocalo'] || 35.0).to_f
+            retrans_zocalo_num = (m_data['retrans_zocalo'] || m_data['retransporte_zocalo'] || WorkshopConstants::ZOCALO_RETRANQUEO_GLOBAL_MM).to_f
             retrans_zocalo = retrans_zocalo_num.mm
 
             # Zócalo Superior
             tiene_zocalo_sup = m_data['tiene_zocalo_sup'] == true || m_data['tiene_zocalo_sup'] == 'true'
-            zocalo_sup_h_num = tiene_zocalo_sup ? (m_data['alto_zocalo_sup'] || 70.0).to_f : 0.0
+            zocalo_sup_h_num = tiene_zocalo_sup ? (m_data['alto_zocalo_sup'] || WorkshopConstants::ZOCALO_ALTURA_LIBRERO_MM).to_f : 0.0
             zocalo_sup_h = zocalo_sup_h_num.mm
 
             if tiene_zocalo && zocalo_h_num > 0
-              largo_lat_zoc_num = [d_mod_num - retrans_zocalo_num, 50.0].max
+              largo_lat_zoc_num = [d_mod_num - retrans_zocalo_num, WorkshopConstants::ZOCALO_LAT_ZOCALO_MIN_MM].max
               largo_lat_zoc = largo_lat_zoc_num.mm
 
               # 1. Listón Frontal (entre laterales de zócalo)
@@ -1010,9 +1012,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "M#{idx + 1} Zócalo Frontal", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => zocalo_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => zocalo_h_num - 1.0,
+                  'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_h_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -1044,9 +1046,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "M#{idx + 1} Zócalo Lateral Izquierdo", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => largo_lat_zoc_num, 'ancho_bruto_mm' => zocalo_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => largo_lat_zoc_num - 1.0, 'ancho_neto_mm' => zocalo_h_num,
+                  'largo_neto_mm' => largo_lat_zoc_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_h_num,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -1061,9 +1063,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "M#{idx + 1} Zócalo Lateral Derecho", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => largo_lat_zoc_num, 'ancho_bruto_mm' => zocalo_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => largo_lat_zoc_num - 1.0, 'ancho_neto_mm' => zocalo_h_num,
+                  'largo_neto_mm' => largo_lat_zoc_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_h_num,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.0,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => 0.0,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -1146,9 +1148,9 @@ module JPQMelaminaPro
             tipo_fondo = tiene_fondo ? (m_data['tipo_fondo'] || (m_data['tiene_fondo_mdf'] ? 'mdf' : 'mdf')) : 'ninguno'
             tiene_fondo_mdf = (tipo_fondo == 'mdf')
             pos_fondo_mdf = m_data['posicion_fondo_mdf'] || 'delante_liston'
-            grosor_mdf_num = (m_data['grosor_mdf'] || 3.0).to_f
-            ancho_ranura_num = (m_data['ancho_ranura_mdf'] || (grosor_mdf_num + 1.0)).to_f
-            prof_ranura_num = (m_data['prof_ranura_mdf'] || 8.0).to_f
+            grosor_mdf_num = (m_data['grosor_mdf'] || WorkshopConstants::ESPESOR_MDF_FONDO_3MM).to_f
+            ancho_ranura_num = (m_data['ancho_ranura_mdf'] || (grosor_mdf_num + WorkshopConstants::PANEL_DESCUENTO_NETO_MM)).to_f
+            prof_ranura_num = (m_data['prof_ranura_mdf'] || WorkshopConstants::RANURA_FONDO_PROFUNDIDAD_MM).to_f
             dist_ranura_num = (m_data['dist_ranura_mdf'] && m_data['dist_ranura_mdf'].to_f > 0) ? m_data['dist_ranura_mdf'].to_f : (pos_fondo_mdf == 'delante_liston' ? t_num : 0.0)
 
             ranura_carcasa = if tiene_fondo_mdf && pos_fondo_mdf == 'delante_liston'
@@ -1169,9 +1171,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "M#{idx + 1} Costado Izquierdo", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => h_lateral_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => h_lateral_num - 2.5, 'ancho_neto_mm' => d_mod_num - 1.0,
+                  'largo_neto_mm' => h_lateral_num - WorkshopConstants::PANEL_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => d_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => ranura_carcasa
                 }
               )
@@ -1199,8 +1201,8 @@ module JPQMelaminaPro
             if tiene_piso
               if usa_amarres_piso
                 cant_piso = [(m_data['cant_listones_piso'] || 2).to_i, 1].max
-                w_user_piso = (m_data['ancho_liston_piso'] || m_data['medida_liston_piso'] || 80.0).to_f
-                w_liston_piso_num = (w_user_piso > 0) ? w_user_piso : 80.0
+                w_user_piso = (m_data['ancho_liston_piso'] || m_data['medida_liston_piso'] || WorkshopConstants::REPISA_ANCHO_DEFAULT_MM).to_f
+                w_liston_piso_num = (w_user_piso > 0) ? w_user_piso : WorkshopConstants::REPISA_ANCHO_DEFAULT_MM
 
                 if cant_piso == 1
                   CabinetBuilder.crear_panel(
@@ -1212,9 +1214,9 @@ module JPQMelaminaPro
                       'pieza_nombre' => "M#{idx + 1} Amarre Piso Frontal", 'material' => mat_estructura,
                       'resistencia' => resistencia,
                       'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_piso_num, 'espesor_mm' => t_num,
-                      'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_piso_num - 1.0,
+                      'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_piso_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1250,7 +1252,7 @@ module JPQMelaminaPro
                         'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_piso_num, 'espesor_mm' => t_num,
                         'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_piso_num - 1.0,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => (k == 0 ? 2.0 : 0.5), 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                        'canto_L1' => (k == 0 ? WorkshopConstants::TAPACANTO_GRUESO_MM : WorkshopConstants::PANEL_CANTO_MM), 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1266,9 +1268,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Piso Carcasa", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => d_mod_num - 1.0,
+                    'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => d_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'ranura' => ranura_carcasa
                   }
                 )
@@ -1279,8 +1281,8 @@ module JPQMelaminaPro
             if tiene_techo
               if usa_amarres_techo
                 cant_techo = [(m_data['cant_listones_techo'] || m_data['cant_listones_amarre'] || 2).to_i, 1].max
-                w_user_techo = (m_data['ancho_liston_techo'] || m_data['medida_liston_techo'] || m_data['alto_liston_amarre'] || m_data['ancho_liston'] || 80.0).to_f
-                w_liston_techo_num = (w_user_techo > 0) ? w_user_techo : 80.0
+                w_user_techo = (m_data['ancho_liston_techo'] || m_data['medida_liston_techo'] || m_data['alto_liston_amarre'] || m_data['ancho_liston'] || WorkshopConstants::REPISA_ANCHO_DEFAULT_MM).to_f
+                w_liston_techo_num = (w_user_techo > 0) ? w_user_techo : WorkshopConstants::REPISA_ANCHO_DEFAULT_MM
 
                 if cant_techo == 1
                   CabinetBuilder.crear_panel(
@@ -1292,9 +1294,9 @@ module JPQMelaminaPro
                       'pieza_nombre' => "M#{idx + 1} Amarre Techo Frontal", 'material' => mat_estructura,
                       'resistencia' => resistencia,
                       'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_techo_num, 'espesor_mm' => t_num,
-                      'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_techo_num - 1.0,
+                      'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_techo_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 2.0, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1330,7 +1332,7 @@ module JPQMelaminaPro
                         'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_techo_num, 'espesor_mm' => t_num,
                         'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_techo_num - 1.0,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => (k == 0 ? 2.0 : 0.5), 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                        'canto_L1' => (k == 0 ? WorkshopConstants::TAPACANTO_GRUESO_MM : WorkshopConstants::PANEL_CANTO_MM), 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1350,9 +1352,9 @@ module JPQMelaminaPro
                         'pieza_nombre' => "M#{idx + 1} Tapa Techo Doble (Capa 1)", 'material' => mat_estructura,
                         'resistencia' => resistencia,
                         'largo_bruto_mm' => w_mod_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
-                        'largo_neto_mm' => w_mod_num - 1.0, 'ancho_neto_mm' => d_mod_num - 1.0,
+                        'largo_neto_mm' => w_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => d_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                        'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A2' => WorkshopConstants::TAPACANTO_GRUESO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1368,7 +1370,7 @@ module JPQMelaminaPro
                         'largo_bruto_mm' => w_mod_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
                         'largo_neto_mm' => w_mod_num - 1.0, 'ancho_neto_mm' => d_mod_num - 1.0,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                        'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A2' => WorkshopConstants::TAPACANTO_GRUESO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1385,7 +1387,7 @@ module JPQMelaminaPro
                         'largo_bruto_mm' => w_mod_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
                         'largo_neto_mm' => w_mod_num - 1.0, 'ancho_neto_mm' => d_mod_num - 1.0,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                        'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A2' => WorkshopConstants::TAPACANTO_GRUESO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1402,9 +1404,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Techo Carcasa", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => d_mod_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => d_mod_num - 1.0,
+                    'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => d_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'ranura' => ranura_carcasa
                   }
                 )
@@ -1422,9 +1424,9 @@ module JPQMelaminaPro
                   'pieza_nombre' => "M#{idx + 1} Frontal Zócalo Superior", 'material' => mat_estructura,
                   'resistencia' => resistencia,
                   'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => zocalo_sup_h_num, 'espesor_mm' => t_num,
-                  'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => zocalo_sup_h_num - 1.0,
+                  'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => zocalo_sup_h_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => 'Ninguna'
                 }
               )
@@ -1438,17 +1440,17 @@ module JPQMelaminaPro
             if usa_amarres_post
               cant_post = [(m_data['cant_listones_post'] || m_data['cant_listones_amarre'] || 2).to_i, 1].max
               orientacion_post = m_data['orientacion_liston_post'] || m_data['orientacion_listones_post'] || 'horizontal'
-              h_user_post = (m_data['ancho_liston_post'] || m_data['medida_liston_post'] || m_data['alto_liston_amarre'] || m_data['ancho_liston'] || 80.0).to_f
+              h_user_post = (m_data['ancho_liston_post'] || m_data['medida_liston_post'] || m_data['alto_liston_amarre'] || m_data['ancho_liston'] || WorkshopConstants::REPISA_ANCHO_DEFAULT_MM).to_f
               w_liston_post_num = (h_user_post > 0) ? h_user_post : 80.0
               w_liston_post = w_liston_post_num.mm
-              h_vano_util_post_num = [h_carcasa_num - (tiene_piso ? t_num : 0.0) - (tiene_techo ? t_num : 0.0), 50.0].max
+              h_vano_util_post_num = [h_carcasa_num - (tiene_piso ? t_num : 0.0) - (tiene_techo ? t_num : 0.0), WorkshopConstants::REPISA_CANT_MIN_MM].max
               h_vano_util_post = h_vano_util_post_num.mm
               z_start_post = z_base + (tiene_piso ? t : 0.mm)
 
               # Si es MDF enranurado (delante_liston), el listón se ubica DETRÁS del fondo
               # a eff_dist_amarre (18mm estándar) del borde posterior.
               es_mdf_delante = (tipo_fondo == 'mdf' || tiene_fondo_mdf) && (pos_fondo_mdf == 'delante_liston')
-              eff_dist_amarre = (dist_ranura_num >= 18.0) ? dist_ranura_num : 18.0
+              eff_dist_amarre = (dist_ranura_num >= WorkshopConstants::RANURA_FONDO_DISTANCIA_MM) ? dist_ranura_num : WorkshopConstants::RANURA_FONDO_DISTANCIA_MM
               y_liston_pos = es_mdf_delante ? (d_mod - eff_dist_amarre.mm) : (d_mod - t)
               esp_liston_pos = es_mdf_delante ? eff_dist_amarre.mm : t
               esp_liston_num = esp_liston_pos.to_mm
@@ -1466,9 +1468,9 @@ module JPQMelaminaPro
                       'pieza_nombre' => "M#{idx + 1} Listón Fondo Vertical Central", 'material' => mat_estructura,
                       'resistencia' => resistencia,
                       'largo_bruto_mm' => h_vano_util_post_num, 'ancho_bruto_mm' => w_liston_post_num, 'espesor_mm' => esp_liston_num,
-                      'largo_neto_mm' => h_vano_util_post_num - 1.0, 'ancho_neto_mm' => w_liston_post_num - 1.0,
+                      'largo_neto_mm' => h_vano_util_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1503,9 +1505,9 @@ module JPQMelaminaPro
                         'pieza_nombre' => "M#{idx + 1} Listón Fondo Vertical #{nom_sub}", 'material' => mat_estructura,
                         'resistencia' => resistencia,
                         'largo_bruto_mm' => h_vano_util_post_num, 'ancho_bruto_mm' => w_liston_post_num, 'espesor_mm' => esp_liston_num,
-                        'largo_neto_mm' => h_vano_util_post_num - 1.0, 'ancho_neto_mm' => w_liston_post_num - 1.0,
+                        'largo_neto_mm' => h_vano_util_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                        'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1523,9 +1525,9 @@ module JPQMelaminaPro
                       'pieza_nombre' => "M#{idx + 1} Listón Amarre Posterior Superior", 'material' => mat_estructura,
                       'resistencia' => resistencia,
                       'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_post_num, 'espesor_mm' => esp_liston_num,
-                      'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_post_num - 1.0,
+                      'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1565,9 +1567,9 @@ module JPQMelaminaPro
                         'pieza_nombre' => "M#{idx + 1} Listón Amarre Posterior #{nom_sub}", 'material' => mat_estructura,
                         'resistencia' => resistencia,
                         'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_post_num, 'espesor_mm' => esp_liston_num,
-                        'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => w_liston_post_num - 1.0,
+                        'largo_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_post_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                        'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1584,9 +1586,9 @@ module JPQMelaminaPro
                 # Tolerancia térmica oficial de 2mm (1mm por lado) según reglas_del_proyecto.md Section 2.3:
                 # Ancho Fondo MDF = Ancho Interior Vano + (2 * Profundidad Ranura) - 2 mm
                 # Alto Fondo MDF  = Alto Interior Vano  + (2 * Profundidad Ranura) - 2 mm
-                holgura_mdf = 1.0   # holgura térmica por lado
-                eff_prof_ranura = (prof_ranura_num > 0) ? prof_ranura_num : 8.0
-                eff_dist_ranura = (dist_ranura_num >= 18.0) ? dist_ranura_num : 18.0
+                holgura_mdf = WorkshopConstants::HOLGURA_TERMICA_FONDO_MM
+                eff_prof_ranura = (prof_ranura_num > 0) ? prof_ranura_num : WorkshopConstants::RANURA_FONDO_PROFUNDIDAD_MM
+                eff_dist_ranura = (dist_ranura_num >= WorkshopConstants::RANURA_FONDO_DISTANCIA_MM) ? dist_ranura_num : WorkshopConstants::RANURA_FONDO_DISTANCIA_MM
 
                 ancho_mdf_num = ancho_int_num + (2.0 * eff_prof_ranura) - (2.0 * holgura_mdf)
 
@@ -1657,15 +1659,15 @@ module JPQMelaminaPro
                   'largo_bruto_mm' => alto_mel_num, 'ancho_bruto_mm' => ancho_int_num, 'espesor_mm' => t_num,
                   'largo_neto_mm' => alto_mel_num - 1.0, 'ancho_neto_mm' => ancho_int_num - 1.0,
                   'cantidad' => 1, 'veta' => 'longitudinal',
-                  'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                  'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                   'ranura' => "#{dist_fondo_mel_num > 0 ? "Retranqueado a #{dist_fondo_mel_num.to_i}mm de pared" : 'Al borde posterior'}#{alto_mel_num < h_vano_util_local_num ? " (sup., vano inf libre #{(h_vano_util_local_num - alto_mel_num).round}mm)" : ''}"
                 }
               )
             elsif tipo_fondo == 'panel' || (es_modulo_vacio && tiene_fondo)
               tiene_listones_pared = m_data['panel_tiene_listones_pared'] != false && m_data['panel_tiene_listones_pared'] != 'false'
               cant_panel_list = [(m_data['cant_listones_panel'] || 2).to_i, 1].max
-              h_user_pl = (m_data['medida_liston_panel'] || 80.0).to_f
-              h_liston_panel_num = (h_user_pl > 0) ? h_user_pl : 80.0
+              h_user_pl = (m_data['medida_liston_panel'] || WorkshopConstants::REPISA_ANCHO_DEFAULT_MM).to_f
+              h_liston_panel_num = (h_user_pl > 0) ? h_user_pl : WorkshopConstants::REPISA_ANCHO_DEFAULT_MM
               y_liston_pos = d_mod - t
               y_panel_pos = tiene_listones_pared ? [d_mod - (2 * t), 0.mm].max : (d_mod - t)
 
@@ -1680,9 +1682,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Fondo Panel Completo", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => h_mod_num, 'ancho_bruto_mm' => w_mod_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => h_mod_num - 1.0, 'ancho_neto_mm' => w_mod_num - 1.0,
+                    'largo_neto_mm' => h_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_mod_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                    'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_A2' => WorkshopConstants::TAPACANTO_GRUESO_MM,
                     'ranura' => 'Ninguna'
                   }
                 )
@@ -1707,24 +1709,24 @@ module JPQMelaminaPro
                           'pieza_nombre' => "M#{idx + 1} Listón Vertical Anclaje Pared #{k + 1}", 'material' => mat_estructura,
                           'resistencia' => resistencia,
                           'largo_bruto_mm' => alto_liston_p_num, 'ancho_bruto_mm' => w_liston_p_num, 'espesor_mm' => t_num,
-                          'largo_neto_mm' => alto_liston_p_num - 1.0, 'ancho_neto_mm' => w_liston_p_num - 1.0,
+                          'largo_neto_mm' => alto_liston_p_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => w_liston_p_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                           'cantidad' => 1, 'veta' => 'longitudinal',
-                          'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                          'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                           'ranura' => 'Ninguna'
                         }
                       )
                     end
                   else
-                    largo_liston_p_num = [w_mod_num - 60.0, 50.0].max
-                    x_liston_p = x_pos + 30.mm
+                    largo_liston_p_num = [w_mod_num - WorkshopConstants::LISTON_PARED_OFFSET_X_MM, WorkshopConstants::LISTON_PARED_LARGO_MIN_MM].max
+                    x_liston_p = x_pos + WorkshopConstants::LISTON_PARED_OFFSET_X_MM.mm
 
                     cant_panel_list.times do |k|
                       z_liston_num = if cant_panel_list == 1
-                                       h_mod_num - h_liston_panel_num - 50.0
+                                       h_mod_num - h_liston_panel_num - WorkshopConstants::LISTON_PARED_Z_OFFSET_MM
                                      elsif cant_panel_list == 2
-                                       (k == 0) ? 50.0 : (h_mod_num - h_liston_panel_num - 50.0)
+                                       (k == 0) ? WorkshopConstants::LISTON_PARED_Z_OFFSET_MM : (h_mod_num - h_liston_panel_num - WorkshopConstants::LISTON_PARED_Z_OFFSET_MM)
                                      else
-                                       50.0 + k * ((h_mod_num - 100.0 - h_liston_panel_num) / (cant_panel_list - 1.0))
+                                       WorkshopConstants::LISTON_PARED_Z_OFFSET_MM + k * ((h_mod_num - WorkshopConstants::LISTON_PARED_Z_OFFSET_TOTAL_MM - h_liston_panel_num) / (cant_panel_list - 1.0))
                                      end
 
                       CabinetBuilder.crear_panel(
@@ -1736,9 +1738,9 @@ module JPQMelaminaPro
                           'pieza_nombre' => "M#{idx + 1} Listón Anclaje Pared #{k + 1}", 'material' => mat_estructura,
                           'resistencia' => resistencia,
                           'largo_bruto_mm' => largo_liston_p_num, 'ancho_bruto_mm' => h_liston_panel_num, 'espesor_mm' => t_num,
-                          'largo_neto_mm' => largo_liston_p_num - 1.0, 'ancho_neto_mm' => h_liston_panel_num - 1.0,
+                          'largo_neto_mm' => largo_liston_p_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => h_liston_panel_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                           'cantidad' => 1, 'veta' => 'longitudinal',
-                          'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                          'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                           'ranura' => 'Ninguna'
                         }
                       )
@@ -1756,9 +1758,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Fondo Panel Melamina", 'material' => mat_estructura,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => h_vano_util_local_num, 'ancho_bruto_mm' => ancho_int_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => h_vano_util_local_num - 1.0, 'ancho_neto_mm' => ancho_int_num - 1.0,
+                    'largo_neto_mm' => h_vano_util_local_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM, 'ancho_neto_mm' => ancho_int_num - WorkshopConstants::PANEL_DESCUENTO_NETO_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'ranura' => 'Ninguna'
                   }
                 )
@@ -1766,11 +1768,11 @@ module JPQMelaminaPro
                 if tiene_listones_pared
                   cant_panel_list.times do |k|
                     z_liston_num = if cant_panel_list == 1
-                                     h_vano_util_local_num - h_liston_panel_num - 40.0
+                                     h_vano_util_local_num - h_liston_panel_num - WorkshopConstants::LISTON_PARED_VANO_Z_OFFSET_MM
                                    elsif cant_panel_list == 2
-                                     (k == 0) ? 40.0 : (h_vano_util_local_num - h_liston_panel_num - 40.0)
+                                     (k == 0) ? WorkshopConstants::LISTON_PARED_VANO_Z_OFFSET_MM : (h_vano_util_local_num - h_liston_panel_num - WorkshopConstants::LISTON_PARED_VANO_Z_OFFSET_MM)
                                    else
-                                     40.0 + k * ((h_vano_util_local_num - 80.0 - h_liston_panel_num) / (cant_panel_list - 1.0))
+                                     WorkshopConstants::LISTON_PARED_VANO_Z_OFFSET_MM + k * ((h_vano_util_local_num - WorkshopConstants::LISTON_PARED_VANO_Z_OFFSET_TOTAL_MM - h_liston_panel_num) / (cant_panel_list - 1.0))
                                    end
 
                     CabinetBuilder.crear_panel(
@@ -1784,7 +1786,7 @@ module JPQMelaminaPro
                         'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => h_liston_panel_num, 'espesor_mm' => t_num,
                         'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => h_liston_panel_num - 1.0,
                         'cantidad' => 1, 'veta' => 'longitudinal',
-                        'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                        'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                         'ranura' => 'Ninguna'
                       }
                     )
@@ -1810,8 +1812,8 @@ module JPQMelaminaPro
               pos_p_local = m_data['puertas_posicion_bisagra'] || 'derecha'
               es_corrediza_local = tiene_puertas_mod_local && (pos_p_local == 'corrediza')
 
-              descuento_frontal_num = (m_data['descuento_frontal'] || m_data['retrans_repisas'] || (es_corrediza_local ? 80.0 : 20.0)).to_f
-              descuento_frontal_num = [80.0, descuento_frontal_num].max if es_corrediza_local
+              descuento_frontal_num = (m_data['descuento_frontal'] || m_data['retrans_repisas'] || (es_corrediza_local ? WorkshopConstants::CAJON_Y_FR_BASE_CORREDIZA_MM : WorkshopConstants::RETROCESO_FRENTE_PUERTA_MM)).to_f
+              descuento_frontal_num = [WorkshopConstants::CAJON_Y_FR_BASE_CORREDIZA_MM, descuento_frontal_num].max if es_corrediza_local
               descuento_post_num = 0.0
 
               if tipo_fondo == 'mdf'
@@ -1827,12 +1829,12 @@ module JPQMelaminaPro
                 descuento_post_num = usa_amarres_post ? t_num : 0.0
               end
 
-              prof_rep_num = [d_mod_num - descuento_frontal_num - descuento_post_num, 50.0].max
+              prof_rep_num = [d_mod_num - descuento_frontal_num - descuento_post_num, WorkshopConstants::REPISA_CANT_MIN_MM].max
               y_rep_start = descuento_frontal_num.mm
 
               # 1. Resolver y construir Parantes (Verticales u Horizontales)
               parantes_resueltos = []
-              max_parantes = (parantes_tipo == 'vertical') ? [((ancho_int_num - 150.0) / (150.0 + t_num)).floor, 0].max : [((h_vano_util_num - 120.0) / (120.0 + t_num)).floor, 0].max
+              max_parantes = (parantes_tipo == 'vertical') ? [((ancho_int_num - WorkshopConstants::PANEL_VANO_MIN_V_MM) / (WorkshopConstants::PANEL_VANO_MIN_V_MM + t_num)).floor, 0].max : [((h_vano_util_num - WorkshopConstants::PANEL_VANO_MIN_H_MM) / (WorkshopConstants::PANEL_VANO_MIN_H_MM + t_num)).floor, 0].max
               num_parantes = (parantes_tipo == 'ninguno') ? 0 : [parantes_raw.length, max_parantes].min
 
               if parantes_tipo == 'vertical' && num_parantes > 0
@@ -1840,9 +1842,9 @@ module JPQMelaminaPro
                 num_parantes.times do |p_idx|
                   p_item = parantes_raw[p_idx] || {}
                   pos_prop = ((p_idx + 1) * paso_equi) + (p_idx * t_num)
-                  min_x = (p_idx == 0) ? 150.0 : (parantes_resueltos[p_idx - 1] + t_num + 150.0)
+                  min_x = (p_idx == 0) ? WorkshopConstants::PANEL_VANO_MIN_V_MM : (parantes_resueltos[p_idx - 1] + t_num + WorkshopConstants::PANEL_VANO_MIN_V_MM)
                   cant_rest = num_parantes - 1 - p_idx
-                  max_x = [min_x, ancho_int_num - t_num - 150.0 - (cant_rest * (150.0 + t_num))].max
+                  max_x = [min_x, ancho_int_num - t_num - WorkshopConstants::PANEL_VANO_MIN_V_MM - (cant_rest * (WorkshopConstants::PANEL_VANO_MIN_V_MM + t_num))].max
 
                   pos_final = pos_prop
                   if p_item['modo'] == 'fija' && p_item['posicion_mm'].to_f > 0
@@ -1861,7 +1863,7 @@ module JPQMelaminaPro
                       'largo_bruto_mm' => h_vano_util_num, 'ancho_bruto_mm' => prof_rep_num, 'espesor_mm' => t_num,
                       'largo_neto_mm' => h_vano_util_num - 1.0, 'ancho_neto_mm' => prof_rep_num - 1.0,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1871,9 +1873,9 @@ module JPQMelaminaPro
                 num_parantes.times do |p_idx|
                   p_item = parantes_raw[p_idx] || {}
                   pos_prop = ((p_idx + 1) * paso_equi) + (p_idx * t_num)
-                  min_z = (p_idx == 0) ? 120.0 : (parantes_resueltos[p_idx - 1] + t_num + 120.0)
+                  min_z = (p_idx == 0) ? WorkshopConstants::PANEL_VANO_MIN_H_MM : (parantes_resueltos[p_idx - 1] + t_num + WorkshopConstants::PANEL_VANO_MIN_H_MM)
                   cant_rest = num_parantes - 1 - p_idx
-                  max_z = [min_z, h_vano_util_num - t_num - 120.0 - (cant_rest * (120.0 + t_num))].max
+                  max_z = [min_z, h_vano_util_num - t_num - WorkshopConstants::PANEL_VANO_MIN_H_MM - (cant_rest * (WorkshopConstants::PANEL_VANO_MIN_H_MM + t_num))].max
 
                   pos_final = pos_prop
                   if p_item['modo'] == 'fija' && p_item['posicion_mm'].to_f > 0
@@ -1892,7 +1894,7 @@ module JPQMelaminaPro
                       'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => prof_rep_num, 'espesor_mm' => t_num,
                       'largo_neto_mm' => ancho_int_num - 1.0, 'ancho_neto_mm' => prof_rep_num - 1.0,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                      'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                       'ranura' => 'Ninguna'
                     }
                   )
@@ -1928,7 +1930,7 @@ module JPQMelaminaPro
                 permite_sub = es_tipo_h || es_tipo_v
                 sub_p_raw = e_cfg['sub_parantes'] || []
 
-                max_sub_p = es_tipo_h ? [((w_esp_num - 150.0) / (150.0 + t_num)).floor, 0].max : (es_tipo_v ? [((h_esp_num - 120.0) / (120.0 + t_num)).floor, 0].max : 0)
+                max_sub_p = es_tipo_h ? [((w_esp_num - WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM) / (WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM + t_num)).floor, 0].max : (es_tipo_v ? [((h_esp_num - WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM) / (WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM + t_num)).floor, 0].max : 0)
                 cant_sub_p = permite_sub ? [sub_p_raw.length, max_sub_p].min : 0
 
                 if cant_sub_p > 0
@@ -1937,9 +1939,9 @@ module JPQMelaminaPro
                     cant_sub_p.times do |sp|
                       raw_sp = sub_p_raw[sp] || {}
                       pos_prop = ((sp + 1) * paso_sub) + (sp * t_num)
-                      min_x_rel = (sp == 0) ? 150.0 : (sub_parantes_resueltos[sp - 1][:posicion_rel] + t_num + 150.0)
+                      min_x_rel = (sp == 0) ? WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM : (sub_parantes_resueltos[sp - 1][:posicion_rel] + t_num + WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM)
                       cant_rest = cant_sub_p - 1 - sp
-                      max_x_rel = [min_x_rel, w_esp_num - t_num - 150.0 - (cant_rest * (150.0 + t_num))].max
+                      max_x_rel = [min_x_rel, w_esp_num - t_num - WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM - (cant_rest * (WorkshopConstants::PANEL_VANO_MIN_H_SUB_MM + t_num))].max
 
                       pos_final = pos_prop
                       if raw_sp['modo'] == 'fija' && raw_sp['posicion_mm'].to_f > 0
@@ -1963,7 +1965,7 @@ module JPQMelaminaPro
                           'largo_bruto_mm' => h_esp_num, 'ancho_bruto_mm' => prof_rep_num, 'espesor_mm' => t_num,
                           'largo_neto_mm' => h_esp_num - 1.0, 'ancho_neto_mm' => prof_rep_num - 1.0,
                           'cantidad' => 1, 'veta' => 'longitudinal',
-                          'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                          'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                           'ranura' => 'Ninguna'
                         }
                       )
@@ -1973,9 +1975,9 @@ module JPQMelaminaPro
                     cant_sub_p.times do |sp|
                       raw_sp = sub_p_raw[sp] || {}
                       pos_prop = ((sp + 1) * paso_sub) + (sp * t_num)
-                      min_z_rel = (sp == 0) ? 120.0 : (sub_parantes_resueltos[sp - 1][:posicion_rel] + t_num + 120.0)
+                      min_z_rel = (sp == 0) ? WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM : (sub_parantes_resueltos[sp - 1][:posicion_rel] + t_num + WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM)
                       cant_rest = cant_sub_p - 1 - sp
-                      max_z_rel = [min_z_rel, h_esp_num - t_num - 120.0 - (cant_rest * (120.0 + t_num))].max
+                      max_z_rel = [min_z_rel, h_esp_num - t_num - WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM - (cant_rest * (WorkshopConstants::PANEL_VANO_MIN_V_SUB_MM + t_num))].max
 
                       pos_final = pos_prop
                       if raw_sp['modo'] == 'fija' && raw_sp['posicion_mm'].to_f > 0
@@ -1999,7 +2001,7 @@ module JPQMelaminaPro
                           'largo_bruto_mm' => w_esp_num, 'ancho_bruto_mm' => prof_rep_num, 'espesor_mm' => t_num,
                           'largo_neto_mm' => w_esp_num - 1.0, 'ancho_neto_mm' => prof_rep_num - 1.0,
                           'cantidad' => 1, 'veta' => 'longitudinal',
-                          'canto_L1' => 0.5, 'canto_L2' => 0.5, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                          'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                           'ranura' => 'Ninguna'
                         }
                       )
@@ -2008,7 +2010,7 @@ module JPQMelaminaPro
                 end
 
                 # 2.2 Repisas del espacio
-                cant_max_r = [((h_esp_num - 80.0) / (80.0 + t_num)).floor, 0].max
+                cant_max_r = [((h_esp_num - WorkshopConstants::REPISA_ESPACIO_MIN_MM) / (WorkshopConstants::REPISA_ESPACIO_MIN_MM + t_num)).floor, 0].max
                 cant_r = if e_cfg['cantidad']
                            [e_cfg['cantidad'].to_i, cant_max_r].min
                          elsif s_idx == 0 && m_data['cant_repisas'].to_i > 0
@@ -2025,9 +2027,9 @@ module JPQMelaminaPro
 
                   cant_r.times do |r_idx|
                     cota_prop = ((r_idx + 1) * paso_r_num) + (r_idx * t_num)
-                    min_z_rel = (r_idx == 0) ? 80.0 : (repisas_z_resueltas[r_idx - 1] + t_num + 80.0)
+                    min_z_rel = (r_idx == 0) ? WorkshopConstants::REPISA_ESPACIO_MIN_MM : (repisas_z_resueltas[r_idx - 1] + t_num + WorkshopConstants::REPISA_ESPACIO_MIN_MM)
                     cant_r_rest = cant_r - 1 - r_idx
-                    max_z_rel = [min_z_rel, h_esp_num - t_num - 80.0 - (cant_r_rest * (80.0 + t_num))].max
+                    max_z_rel = [min_z_rel, h_esp_num - t_num - WorkshopConstants::REPISA_ESPACIO_MIN_MM - (cant_r_rest * (WorkshopConstants::REPISA_ESPACIO_MIN_MM + t_num))].max
 
                     cota_final = cota_prop
                     if modo_r == 'fija' && pos_fijas[r_idx].to_f > 0
@@ -2056,7 +2058,7 @@ module JPQMelaminaPro
                             'largo_bruto_mm' => sub_ancho, 'ancho_bruto_mm' => prof_rep_num, 'espesor_mm' => t_num,
                             'largo_neto_mm' => sub_ancho - 1.0, 'ancho_neto_mm' => prof_rep_num - 1.0,
                             'cantidad' => 1, 'veta' => 'longitudinal',
-                            'canto_L1' => 2.0, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                            'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                             'ranura' => 'Ninguna'
                           }
                         )
@@ -2086,29 +2088,29 @@ module JPQMelaminaPro
               cant_caj = [(m_data['cant_cajones'] || 3).to_i, 2].max
               montaje_caj = m_data['cajones_montaje'] || 'exterior'
               tipo_corr = m_data['cajones_tipo_corredera'] || 'telescopica'
-              luz_caj_num = (m_data['cajones_luz'] || params['luz_frentes'] || 3.0).to_f
+              luz_caj_num = (m_data['cajones_luz'] || params['luz_frentes'] || WorkshopConstants::CAJON_LUZ_DEFAULT_MM).to_f
               luz_caj = luz_caj_num.mm
-              t_caja_num = 15.0
+              t_caja_num = WorkshopConstants::CAJON_CAJA_ESPESOR_MM
               t_caja = t_caja_num.mm
 
               desc_corr_num = case tipo_corr
-                              when 'oculta' then 21.0
-                              when 'metalica' then 37.5
-                              else 26.0
+                              when 'oculta' then WorkshopConstants::CAJON_DESCUENTO_CORREDERA_OCULTA_MM
+                              when 'metalica' then WorkshopConstants::CAJON_DESCUENTO_CORREDERA_METALICA_MM
+                              else WorkshopConstants::CAJON_DESCUENTO_CORREDERA_TELESCOPICA_MM
                               end
               desc_corr = desc_corr_num.mm
-              w_ext_box_num = [ancho_int_num - desc_corr_num, 60.0].max
+              w_ext_box_num = [ancho_int_num - desc_corr_num, WorkshopConstants::CAJON_ALTO_CAJA_MIN_MM].max
               w_ext_box = w_ext_box_num.mm
               tiene_puertas_mod_local = (m_data['tiene_puertas'] == true || m_data['tiene_puertas'] == 'true' || tipo_interior == 'puertas')
               pos_p_local = m_data['puertas_posicion_bisagra'] || 'derecha'
               es_corrediza_local = tiene_puertas_mod_local && (pos_p_local == 'corrediza')
 
-              max_slide_num = es_corrediza_local ? [prof_carcasa_num - 80.0 - 30.0, 250.0].max : [prof_carcasa_num - 30.0, 250.0].max
+              max_slide_num = es_corrediza_local ? [prof_carcasa_num - WorkshopConstants::CAJON_Y_FR_BASE_CORREDIZA_MM - WorkshopConstants::CAJON_DESCUENTO_PROF_CORREDERA_MM, WorkshopConstants::CAJON_LARGO_CORREDERA_MAX_MM].max : [prof_carcasa_num - WorkshopConstants::CAJON_DESCUENTO_PROF_CORREDERA_MM, WorkshopConstants::CAJON_LARGO_CORREDERA_MAX_MM].max
               largo_slide_num = if m_data['cajones_largo_corredera'] && m_data['cajones_largo_corredera'].to_s != 'auto' && m_data['cajones_largo_corredera'].to_f > 0
                                   [max_slide_num, m_data['cajones_largo_corredera'].to_f].min
                                 else
-                                  slide_calc = 250.0
-                                  [250.0, 300.0, 350.0, 400.0, 450.0, 500.0, 550.0, 600.0].each do |s|
+                                  slide_calc = WorkshopConstants::LARGO_CORREDERA_MIN
+                                  WorkshopConstants::CORREDERA_TELESCOPICA_LARGOS_MM.each do |s|
                                     slide_calc = s if s <= max_slide_num
                                   end
                                   slide_calc
@@ -2137,17 +2139,17 @@ module JPQMelaminaPro
                        x_pos + x_offset_int + luz_caj
                      end
               y_fr_base = if es_corrediza_local
-                            y_carcasa_start + 80.0.mm
+                            y_carcasa_start + WorkshopConstants::CAJON_Y_FR_BASE_CORREDIZA_MM.mm
                           elsif montaje_caj == 'exterior'
                             y_carcasa_start - t
                           else
                             y_carcasa_start + luz_caj
                           end
               z_fr_base = (montaje_caj == 'exterior' && !es_corrediza_local) ? (z_base + luz_caj) : (z_int_base + luz_caj)
-              if alto_fr_num > 320.0
+              if alto_fr_num > WorkshopConstants::CAJON_ALTO_MAX_NORMATIVA_MM
                 puts "[JPQMelaminaPro] AVISO TÉCNICO: Módulo #{idx + 1} tiene frentes de cajón de #{alto_fr_num.round}mm (>320mm). Se limita la caja interna a 240mm por normativa de peso y correderas."
               end
-              alto_box_num = [[(alto_fr_num - 42.0), 60.0].max, 240.0].min
+              alto_box_num = [[(alto_fr_num - WorkshopConstants::CAJON_FRENTE_DESCUENTO_MM), WorkshopConstants::CAJON_ALTO_CAJA_MIN_MM].max, WorkshopConstants::CAJON_ALTO_CAJA_MAX_MM].min
 
               cant_caj.times do |c_idx|
                 z_fr = z_fr_base + (c_idx * (alto_fr_num + luz_caj_num)).mm
@@ -2162,9 +2164,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Frente Cajón #{c_idx + 1} (#{montaje_caj})", 'material' => mat_frentes,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => ancho_fr_num, 'ancho_bruto_mm' => alto_fr_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => ancho_fr_num - 4.0, 'ancho_neto_mm' => alto_fr_num - 4.0,
+                    'largo_neto_mm' => ancho_fr_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => alto_fr_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                    'canto_L1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_L2' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A2' => WorkshopConstants::PUERTA_CANTO_MM,
                     'ranura' => "Tirador central, montaje #{montaje_caj}",
                     'Tipo_Herraje' => 'corredera_telescopica',
                     'Profundidad_Corredera' => largo_slide_num
@@ -2174,7 +2176,7 @@ module JPQMelaminaPro
                 # 2. Caja de gaveta: Laterales, Contrafrente, Trasera y Fondo MDF 3mm
                 x_box = x_pos + x_offset_int + (desc_corr / 2.0)
                 y_box = (montaje_caj == 'exterior') ? y_carcasa_start : (y_fr_base + t)
-                z_box = z_fr + 16.0.mm
+                z_box = z_fr + WorkshopConstants::CAJON_Z_BOX_OFFSET_MM.mm
 
                 # Lateral Izquierdo de gaveta
                 CabinetBuilder.crear_panel(
@@ -2207,19 +2209,19 @@ module JPQMelaminaPro
                 # Fondo MDF 3mm
                 CabinetBuilder.crear_panel(
                   grupo_mod, "M#{idx + 1} Fondo MDF Gaveta #{c_idx + 1}",
-                  x_box + 4.0.mm, y_box + 4.0.mm, z_box + 12.0.mm,
-                  (w_ext_box_num - 8.0).mm, (largo_slide_num - 8.0).mm, 3.0.mm,
-                  { 'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-CAJ-#{c_idx + 1}-FND", 'pieza_nombre' => "M#{idx + 1} Fondo MDF Gaveta #{c_idx + 1}", 'material' => 'MDF Fondo Blanco 3mm', 'espesor_mm' => 3.0, 'largo_bruto_mm' => largo_slide_num - 8.0, 'ancho_bruto_mm' => w_ext_box_num - 8.0, 'cantidad' => 1 }
+                  x_box + WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM.mm, y_box + WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM.mm, z_box + WorkshopConstants::CAJON_FONDO_MDF_ALTO_MM.mm,
+                  (w_ext_box_num - (2 * WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM)).mm, (largo_slide_num - (2 * WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM)).mm, WorkshopConstants::ESPESOR_MDF_FONDO_3MM.mm,
+                  { 'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-CAJ-#{c_idx + 1}-FND", 'pieza_nombre' => "M#{idx + 1} Fondo MDF Gaveta #{c_idx + 1}", 'material' => 'MDF Fondo Blanco 3mm', 'espesor_mm' => WorkshopConstants::ESPESOR_MDF_FONDO_3MM, 'largo_bruto_mm' => largo_slide_num - (2 * WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM), 'ancho_bruto_mm' => w_ext_box_num - (2 * WorkshopConstants::CAJON_FONDO_MDF_OFFSET_MM), 'cantidad' => 1 }
                 )
 
                 # Listón(es) de amarre / refuerzo estructural bajo el fondo de la gaveta (Norma anti-pandeo en cajones anchos)
                 # Si el ancho de la gaveta supera 600 mm (cajonera >= 700 mm), se colocan listones de melamina
                 # longitudinales bajo el MDF para evitar deflexión, arqueo o desfonde bajo el peso de ropa u objetos.
-                cant_ref_fondo = (w_ext_box_num >= 900.0) ? 2 : ((w_ext_box_num >= 600.0) ? 1 : 0)
+                cant_ref_fondo = (w_ext_box_num >= WorkshopConstants::CAJON_REFUERZO_UMBRAL_ANCHO_MM) ? 2 : ((w_ext_box_num >= WorkshopConstants::CAJON_REFUERZO_UMBRAL_MEDIO_MM) ? 1 : 0)
                 if cant_ref_fondo > 0
-                  w_ref_num = 70.0
+                  w_ref_num = WorkshopConstants::CAJON_REFUERZO_ANCHO_MM
                   w_ref = w_ref_num.mm
-                  largo_ref_num = [largo_slide_num - (2 * t_caja_num), 50.0].max
+                  largo_ref_num = [largo_slide_num - (2 * t_caja_num), WorkshopConstants::CAJON_REFUERZO_LARGO_MIN_MM].max
                   1.upto(cant_ref_fondo) do |r_idx|
                     frac_r = r_idx.to_f / (cant_ref_fondo + 1).to_f
                     x_ref = x_box + (w_ext_box * frac_r) - (w_ref / 2.0)
@@ -2227,8 +2229,8 @@ module JPQMelaminaPro
                     CabinetBuilder.crear_panel(
                       grupo_mod, nom_ref,
                       x_ref, y_box + t_caja, z_box,
-                      w_ref, largo_ref_num.mm, 15.0.mm,
-                      { 'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-CAJ-#{c_idx + 1}-REF-#{r_idx}", 'pieza_nombre' => nom_ref, 'material' => 'Melamina Blanca 15mm', 'espesor_mm' => 15.0, 'largo_bruto_mm' => largo_ref_num, 'ancho_bruto_mm' => w_ref_num, 'cantidad' => 1 }
+                      w_ref, largo_ref_num.mm, WorkshopConstants::CAJON_REFUERZO_ALTO_MM.mm,
+                      { 'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-CAJ-#{c_idx + 1}-REF-#{r_idx}", 'pieza_nombre' => nom_ref, 'material' => 'Melamina Blanca 15mm', 'espesor_mm' => WorkshopConstants::ESPESOR_MELAMINA_15MM, 'largo_bruto_mm' => largo_ref_num, 'ancho_bruto_mm' => w_ref_num, 'cantidad' => 1 }
                     )
                   end
                 end
@@ -2239,30 +2241,30 @@ module JPQMelaminaPro
             tiene_puertas_mod = (m_data['tiene_puertas'] == true || m_data['tiene_puertas'] == 'true' || tipo_interior == 'puertas')
             if tiene_puertas_mod
               montaje_p = m_data['puertas_montaje'] || 'exterior'
-              posicion_p = m_data['puertas_posicion_bisagra'] || ((w_mod_num > 600.0) ? 'doble' : 'derecha')
+              posicion_p = m_data['puertas_posicion_bisagra'] || ((w_mod_num > WorkshopConstants::PUERTA_POSICION_BISAGRA_UMBRAL_MM) ? 'doble' : 'derecha')
               es_corrediza = (posicion_p == 'corrediza')
 
               if es_corrediza
                 # =============================================================
                 # SISTEMA DE PUERTAS CORREDIZAS DE 2 VÍAS (ALUMINIO DUCASSE/PLACARD)
                 # =============================================================
-                w_vano_num = tiene_laterales ? [w_mod_num - (2 * t_num), 100.0].max : w_mod_num
+                w_vano_num = tiene_laterales ? [w_mod_num - (2 * t_num), WorkshopConstants::PUERTA_VANO_MIN_MM].max : w_mod_num
                 x_vano_start = tiene_laterales ? (x_pos + t) : x_pos
-                traslape_num = 30.0 # mm traslape estándar entre hojas
+                traslape_num = WorkshopConstants::PUERTA_CORR_TRASLAPE_MM
                 ancho_hoja_num = ((w_vano_num + traslape_num) / 2.0).round
-                alto_hoja_num = [h_vano_util_num - 16.0, 100.0].max
-                z_hoja = z_int_base + 8.0.mm
+                alto_hoja_num = [h_vano_util_num - WorkshopConstants::PUERTA_BISAGRA_OFFSET_MM * 2, WorkshopConstants::MODULO_ANCHO_MIN_MM].max
+                z_hoja = z_int_base + WorkshopConstants::PUERTA_BISAGRA_OFFSET_MM.mm
 
                 # 1. Riel Superior Doble Canal (Aluminio Anodizado)
                 CabinetBuilder.crear_panel(
                   grupo_mod, "M#{idx + 1} Riel Superior Doble Canal Corredizo",
-                  x_vano_start, y_carcasa_start + 4.0.mm, z_int_base + (h_vano_util_num - 40.0).mm,
-                  w_vano_num.mm, 72.0.mm, 40.0.mm,
+                  x_vano_start, y_carcasa_start + WorkshopConstants::PUERTA_CORR_RIEL_Y_OFFSET_MM.mm, z_int_base + (h_vano_util_num - WorkshopConstants::PUERTA_CORR_RIEL_ALTO_SUP_MM).mm,
+                  w_vano_num.mm, WorkshopConstants::PUERTA_CORR_RIEL_ANCHO_MM.mm, WorkshopConstants::PUERTA_CORR_RIEL_ALTO_SUP_MM.mm,
                   {
                     'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-RIEL-SUP",
                     'pieza_nombre' => "M#{idx + 1} Riel Superior Doble Canal Corredizo (Aluminio)", 'material' => 'Herraje Metal Satinado',
                     'resistencia' => resistencia,
-                    'largo_bruto_mm' => w_vano_num, 'ancho_bruto_mm' => 72.0, 'espesor_mm' => 40.0,
+                    'largo_bruto_mm' => w_vano_num, 'ancho_bruto_mm' => WorkshopConstants::PUERTA_CORR_RIEL_ANCHO_MM, 'espesor_mm' => WorkshopConstants::PUERTA_CORR_RIEL_ALTO_SUP_MM,
                     'cantidad' => 1, 'Tipo_Herraje' => 'riel_corrediza_superior'
                   }
                 )
@@ -2270,13 +2272,13 @@ module JPQMelaminaPro
                 # 2. Riel Inferior Doble Guía (Aluminio Anodizado)
                 CabinetBuilder.crear_panel(
                   grupo_mod, "M#{idx + 1} Riel Inferior Doble Guía Corredizo",
-                  x_vano_start, y_carcasa_start + 4.0.mm, z_int_base,
-                  w_vano_num.mm, 72.0.mm, 10.0.mm,
+                  x_vano_start, y_carcasa_start + WorkshopConstants::PUERTA_CORR_RIEL_Y_OFFSET_MM.mm, z_int_base,
+                  w_vano_num.mm, WorkshopConstants::PUERTA_CORR_RIEL_ANCHO_MM.mm, WorkshopConstants::PUERTA_CORR_RIEL_ALTO_INF_MM.mm,
                   {
                     'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-RIEL-INF",
                     'pieza_nombre' => "M#{idx + 1} Riel Inferior Doble Guía Corredizo (Aluminio)", 'material' => 'Herraje Metal Satinado',
                     'resistencia' => resistencia,
-                    'largo_bruto_mm' => w_vano_num, 'ancho_bruto_mm' => 72.0, 'espesor_mm' => 10.0,
+                    'largo_bruto_mm' => w_vano_num, 'ancho_bruto_mm' => WorkshopConstants::PUERTA_CORR_RIEL_ANCHO_MM, 'espesor_mm' => WorkshopConstants::PUERTA_CORR_RIEL_ALTO_INF_MM,
                     'cantidad' => 1, 'Tipo_Herraje' => 'riel_corrediza_inferior'
                   }
                 )
@@ -2284,7 +2286,7 @@ module JPQMelaminaPro
                 # 3. Dos Hojas Corredizas Traslapadas
                 2.times do |p_idx|
                   x_p = (p_idx == 0) ? x_vano_start : (x_vano_start + (w_vano_num - ancho_hoja_num).mm)
-                  y_p = (p_idx == 0) ? (y_carcasa_start + 12.0.mm) : (y_carcasa_start + (12.0 + t_num + 8.0).mm)
+                  y_p = (p_idx == 0) ? (y_carcasa_start + WorkshopConstants::PUERTA_CORR_Y_OFFSET_MM.mm) : (y_carcasa_start + (WorkshopConstants::PUERTA_CORR_Y_OFFSET_MM + t_num + WorkshopConstants::PUERTA_BISAGRA_OFFSET_MM).mm)
                   lado = (p_idx == 0) ? 'izquierdo' : 'derecho'
                   nombre_hoja = (p_idx == 0) ? 'Hoja 1 (Interior)' : 'Hoja 2 (Exterior)'
 
@@ -2297,9 +2299,9 @@ module JPQMelaminaPro
                       'pieza_nombre' => "M#{idx + 1} Puerta Corrediza #{nombre_hoja}", 'material' => mat_frentes,
                       'resistencia' => resistencia,
                       'largo_bruto_mm' => alto_hoja_num, 'ancho_bruto_mm' => ancho_hoja_num, 'espesor_mm' => t_num,
-                      'largo_neto_mm' => alto_hoja_num - 4.0, 'ancho_neto_mm' => ancho_hoja_num - 4.0,
+                      'largo_neto_mm' => alto_hoja_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => ancho_hoja_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM,
                       'cantidad' => 1, 'veta' => 'longitudinal',
-                      'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                      'canto_L1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_L2' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A2' => WorkshopConstants::PUERTA_CANTO_MM,
                       'ranura' => 'Guías correderas con rodamientos',
                       'Tipo_Herraje' => 'puerta_corrediza',
                       'Lado_Bisagra' => lado
@@ -2307,23 +2309,23 @@ module JPQMelaminaPro
                   )
 
                   # Perfil Tirador de Aluminio en el canto exterior
-                  x_tir = (p_idx == 0) ? (x_p + 2.0.mm) : (x_p + (ancho_hoja_num - 16.0).mm)
+                  x_tir = (p_idx == 0) ? (x_p + WorkshopConstants::PUERTA_CORR_TIRADOR_X_OFFSET_MM.mm) : (x_p + (ancho_hoja_num - WorkshopConstants::PUERTA_CORR_TIRADOR_X_FIN_MM).mm)
                   CabinetBuilder.crear_panel(
                     grupo_mod, "M#{idx + 1} Perfil Tirador Corredizo #{p_idx + 1}",
-                    x_tir, y_p - 3.0.mm, z_hoja,
-                    14.0.mm, (t_num + 6.0).mm, alto_hoja_num.mm,
+                    x_tir, y_p - WorkshopConstants::PUERTA_CORR_TIRADOR_Y_OFFSET_MM.mm, z_hoja,
+                    WorkshopConstants::PUERTA_CORR_TIRADOR_ANCHO_MM.mm, (t_num + WorkshopConstants::PUERTA_CORR_TIRADOR_GROSOR_EXTRA_MM).mm, alto_hoja_num.mm,
                     {
                       'modulo_id' => mod_id, 'pieza_id' => "#{mod_id}-TIR-CORR-#{p_idx + 1}",
                       'pieza_nombre' => "M#{idx + 1} Perfil Tirador Corredizo Hoja #{p_idx + 1}", 'material' => 'Herraje Metal Satinado',
                       'resistencia' => resistencia,
-                      'largo_bruto_mm' => alto_hoja_num, 'ancho_bruto_mm' => 14.0, 'espesor_mm' => t_num + 6.0,
+                      'largo_bruto_mm' => alto_hoja_num, 'ancho_bruto_mm' => WorkshopConstants::PUERTA_CORR_TIRADOR_ANCHO_MM, 'espesor_mm' => t_num + WorkshopConstants::PUERTA_CORR_TIRADOR_GROSOR_EXTRA_MM,
                       'cantidad' => 1, 'Tipo_Herraje' => 'puerta_corrediza',
                       'Lado_Bisagra' => lado
                     }
                   )
                 end
               else
-                luz_p_num = (m_data['puertas_luz'] || params['luz_frentes'] || 3.0).to_f
+                luz_p_num = (m_data['puertas_luz'] || params['luz_frentes'] || WorkshopConstants::PUERTA_LUZ_DEFAULT_MM).to_f
                 luz_p = luz_p_num.mm
                 cant_p = (posicion_p == 'doble') ? 2 : 1
 
@@ -2344,7 +2346,7 @@ module JPQMelaminaPro
                          when '4' then 4
                          when '5' then 5
                          else
-                           (posicion_p == 'superior' || posicion_p == 'inferior') ? ((ancho_p_num > 900.0) ? 3 : 2) : (alto_p_num > 2000.0 ? 5 : (alto_p_num > 1600.0 ? 4 : (alto_p_num > 900.0 ? 3 : 2)))
+                           (posicion_p == 'superior' || posicion_p == 'inferior') ? ((ancho_p_num > WorkshopConstants::BISAGRA_UMBRAL_ANCHO_900_MM) ? 3 : 2) : (alto_p_num > WorkshopConstants::BISAGRA_UMBRAL_ALTO_2000_MM ? 5 : (alto_p_num > WorkshopConstants::BISAGRA_UMBRAL_ALTO_1600_MM ? 4 : (alto_p_num > WorkshopConstants::BISAGRA_UMBRAL_ALTO_900_MM ? 3 : 2)))
                          end
 
               x_centro_parante_num = nil
@@ -2359,18 +2361,18 @@ module JPQMelaminaPro
                 x_p = if cant_p == 2 && x_centro_parante_num
                         if montaje_p == 'interior'
                           if p_idx == 0
-                            ancho_hoja_p_num = x_centro_parante_num - t_num - (1.5 * luz_p_num)
+                            ancho_hoja_p_num = x_centro_parante_num - t_num - (WorkshopConstants::PUERTA_LUZ_MULTIPLICADOR_PARANTE_MM * luz_p_num)
                             x_pos + t + luz_p
                           else
-                            ancho_hoja_p_num = w_mod_num - t_num - x_centro_parante_num - (1.5 * luz_p_num)
+                            ancho_hoja_p_num = w_mod_num - t_num - x_centro_parante_num - (WorkshopConstants::PUERTA_LUZ_MULTIPLICADOR_PARANTE_MM * luz_p_num)
                             x_pos + x_centro_parante_num.mm + (luz_p / 2.0)
                           end
                         else
                           if p_idx == 0
-                            ancho_hoja_p_num = x_centro_parante_num - (1.5 * luz_p_num)
+                            ancho_hoja_p_num = x_centro_parante_num - (WorkshopConstants::PUERTA_LUZ_MULTIPLICADOR_PARANTE_MM * luz_p_num)
                             x_pos + luz_p
                           else
-                            ancho_hoja_p_num = w_mod_num - x_centro_parante_num - (1.5 * luz_p_num)
+                            ancho_hoja_p_num = w_mod_num - x_centro_parante_num - (WorkshopConstants::PUERTA_LUZ_MULTIPLICADOR_PARANTE_MM * luz_p_num)
                             x_pos + x_centro_parante_num.mm + (luz_p / 2.0)
                           end
                         end
@@ -2390,9 +2392,9 @@ module JPQMelaminaPro
                     'pieza_nombre' => "M#{idx + 1} Puerta #{p_idx + 1} (#{montaje_p})#{x_centro_parante_num ? ' [Cierre a Parante Central]' : ''}", 'material' => mat_frentes,
                     'resistencia' => resistencia,
                     'largo_bruto_mm' => alto_p_num, 'ancho_bruto_mm' => ancho_hoja_p_num, 'espesor_mm' => t_num,
-                    'largo_neto_mm' => alto_p_num - 4.0, 'ancho_neto_mm' => ancho_hoja_p_num - 4.0,
+                    'largo_neto_mm' => alto_p_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM, 'ancho_neto_mm' => ancho_hoja_p_num - WorkshopConstants::PUERTA_DESCUENTO_BATIENTE_MM,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                    'canto_L1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_L2' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A1' => WorkshopConstants::PUERTA_CANTO_MM, 'canto_A2' => WorkshopConstants::PUERTA_CANTO_MM,
                     'ranura' => "#{cant_bis} cazoletas Ø35x11.5mm (K=4.5mm) - [Bisagras #{posicion_p}]",
                     'bisagras_cant' => cant_bis,
                     'bisagras_posicion' => posicion_p,
@@ -2409,7 +2411,7 @@ module JPQMelaminaPro
             # =================================================================
             liston_tope = m_data['puertas_liston_tope'] || 'ninguno'
             if !es_corrediza && liston_tope && liston_tope != 'ninguno'
-              w_liston_tope_num = 40.0 # mm de profundidad del listón batiente
+              w_liston_tope_num = WorkshopConstants::PUERTA_CORR_LISTON_TOPE_MM
               y_liston_tope = (montaje_p == 'interior') ? (y_carcasa_start + luz_p + t) : (y_carcasa_start + t)
               x_liston_tope = x_pos + x_offset_int
 
@@ -2426,7 +2428,7 @@ module JPQMelaminaPro
                     'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_tope_num, 'espesor_mm' => t_num,
                     'largo_neto_mm' => ancho_int_num, 'ancho_neto_mm' => w_liston_tope_num,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'Tipo_Pieza' => 'liston_tope_puerta'
                   }
                 )
@@ -2445,7 +2447,7 @@ module JPQMelaminaPro
                     'largo_bruto_mm' => ancho_int_num, 'ancho_bruto_mm' => w_liston_tope_num, 'espesor_mm' => t_num,
                     'largo_neto_mm' => ancho_int_num, 'ancho_neto_mm' => w_liston_tope_num,
                     'cantidad' => 1, 'veta' => 'longitudinal',
-                    'canto_L1' => 0.5, 'canto_L2' => 0.0, 'canto_A1' => 0.5, 'canto_A2' => 0.5,
+                    'canto_L1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_L2' => 0.0, 'canto_A1' => WorkshopConstants::PANEL_CANTO_MM, 'canto_A2' => WorkshopConstants::PANEL_CANTO_MM,
                     'Tipo_Pieza' => 'liston_tope_puerta'
                   }
                 )
@@ -2468,7 +2470,7 @@ module JPQMelaminaPro
           unless otros_elementos.empty? || es_edicion
             max_x = otros_elementos.map { |e| e.bounds.max.x }.max
             if max_x && max_x.to_f.finite?
-              separacion = 300.mm
+              separacion = WorkshopConstants::SEPARACION_ELEMENTOS_MM.mm
               desplazamiento_x = max_x + separacion
               tr = Geom::Transformation.translation([desplazamiento_x, 0, 0])
               grupo_composicion.transform!(tr)

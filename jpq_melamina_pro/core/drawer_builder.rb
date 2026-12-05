@@ -13,6 +13,7 @@
 require 'sketchup.rb'
 require 'json'
 require_relative 'material_manager'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class DrawerBuilder
@@ -61,9 +62,9 @@ module JPQMelaminaPro
 
           # Descuento exacto según tipo de corredera
           descuento_corredera_num = case tipo_corr
-                                    when 'oculta'   then 21.0
-                                    when 'metalica' then 37.5
-                                    else                 26.0 # Telescópica estándar (13mm x lado)
+                                    when 'oculta'   then WorkshopConstants::DESCUENTO_CORREDERA_OCULTA
+                                    when 'metalica' then WorkshopConstants::DESCUENTO_CORREDERA_METALICA
+                                    else                  WorkshopConstants::DESCUENTO_CORREDERA_TELESCOPICA
                                     end
 
           ancho_ext_caja_num = ancho_int_vano_num - descuento_corredera_num
@@ -88,10 +89,10 @@ module JPQMelaminaPro
             y_frente = 0.mm
           end
 
-          if alto_frente_num > 320.0
-            puts "[JPQMelaminaPro] AVISO TÉCNICO: Frente de cajón de #{alto_frente_num.round}mm (>320mm). Se limita la caja interna a 240mm por normativa técnica."
+          if alto_frente_num > WorkshopConstants::CAJON_ALTURA_MAX
+            puts "[JPQMelaminaPro] AVISO TÉCNICO: Frente de cajón de #{alto_frente_num.round}mm (>#{WorkshopConstants::CAJON_ALTURA_MAX}mm). Se limita la caja interna a #{WorkshopConstants::CAJON_ALTURA_MAX}mm por normativa técnica."
           end
-          alto_caja_num = [[alto_frente_num - 40.0, 70.0].max, 240.0].min
+          alto_caja_num = [[alto_frente_num - WorkshopConstants::CAJON_ALTURA_REDUCCION, WorkshopConstants::CAJON_ALTURA_MIN].max, WorkshopConstants::CAJON_ALTURA_MAX].min
           alto_caja     = alto_caja_num.mm
           largo_slide   = largo_slide_mm.mm
           t_caja        = t_caja_mm.mm
@@ -125,10 +126,11 @@ module JPQMelaminaPro
                 'modulo_id' => modulo_id, 'pieza_id' => "#{modulo_id}-FRENTE-CAJ-#{i + 1}",
                 'pieza_nombre' => "Frente Cajón #{i + 1}", 'material' => material,
                 'largo_bruto_mm' => ancho_frente_num, 'ancho_bruto_mm' => alto_frente_num,
-                'espesor_mm' => t_val, 'largo_neto_mm' => ancho_frente_num - 4.0,
-                'ancho_neto_mm' => alto_frente_num - 4.0, 'cantidad' => 1,
+                'espesor_mm' => t_val, 'largo_neto_mm' => ancho_frente_num - (2 * WorkshopConstants::TAPACANTO_GRUESO_2MM),
+                'ancho_neto_mm' => alto_frente_num - (2 * WorkshopConstants::TAPACANTO_GRUESO_2MM), 'cantidad' => 1,
                 'veta' => 'longitudinal',
-                'canto_L1' => 2.0, 'canto_L2' => 2.0, 'canto_A1' => 2.0, 'canto_A2' => 2.0,
+                'canto_L1' => WorkshopConstants::TAPACANTO_GRUESO_2MM, 'canto_L2' => WorkshopConstants::TAPACANTO_GRUESO_2MM,
+                'canto_A1' => WorkshopConstants::TAPACANTO_GRUESO_2MM, 'canto_A2' => WorkshopConstants::TAPACANTO_GRUESO_2MM,
                 'ranura' => 'Ninguna'
               }
             )

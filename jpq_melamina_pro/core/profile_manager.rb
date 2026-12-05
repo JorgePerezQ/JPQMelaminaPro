@@ -13,6 +13,7 @@
 
 require 'sketchup.rb'
 require 'json'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class ProfileManager

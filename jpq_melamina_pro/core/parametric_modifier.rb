@@ -6,6 +6,7 @@
 # ==============================================================================
 
 require 'sketchup.rb'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class ParametricModifier

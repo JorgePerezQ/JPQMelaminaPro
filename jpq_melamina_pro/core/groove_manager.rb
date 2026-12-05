@@ -9,6 +9,7 @@
 
 require 'sketchup.rb'
 require 'json'
+require_relative 'constants'
 require_relative 'cabinet_builder'
 
 module JPQMelaminaPro
@@ -44,9 +45,9 @@ module JPQMelaminaPro
         material   = dict_mod['material'] || 'Pelikano Blanco Nieve 18mm'
 
         tipo         = params['tipo'] || 'ranura'
-        prof_ranura  = (params['prof_ranura'] || 8.0).to_f.mm
-        dist_ranura  = (params['dist_ranura'] || 18.0).to_f.mm # 18mm fijos para amarres traseros
-        t_fondo_num  = (params['espesor_fondo'] || 3.0).to_f
+        prof_ranura  = (params['prof_ranura'] || WorkshopConstants::RANURA_PROFUNDIDAD_MM).to_f.mm
+        dist_ranura  = (params['dist_ranura'] || WorkshopConstants::RANURA_DISTANCIA_BORDE).to_f.mm
+        t_fondo_num  = (params['espesor_fondo'] || WorkshopConstants::ESPESOR_MDF_FONDO_3MM).to_f
         t_fondo      = t_fondo_num.mm
         cant_amarres = (params['cantidad_amarres'] || 2).to_i
 
@@ -66,8 +67,8 @@ module JPQMelaminaPro
           #   - Piso/Techo: canto_A2 = 0.0mm (la cara trasera no lleva tapacanto)
           # El descuento por tapacanto delgado en cada lateral es 0.45mm.
           # La holgura térmica total del fondo es 1mm por lado (2mm total).
-          tc_lat_trasero = 0.45  # tapacanto delgado en cara posterior de cada lateral
-          holgura_mm     = 1.0   # holgura térmica por cada lado (dentro de la ranura)
+          tc_lat_trasero = WorkshopConstants::TAPACANTO_DELGADO  # tapacanto delgado en cara posterior de cada lateral
+          holgura_mm     = WorkshopConstants::FONDO_HOLGURA_POR_LADO   # holgura térmica por cada lado (dentro de la ranura)
 
           if tipo == 'ranura'
             # FÓRMULA CORRECTA:
@@ -105,7 +106,7 @@ module JPQMelaminaPro
             # 2. INYECTAR AMARRES ESTRUCTURALES TRASEROS (Melamina 18mm x 80mm alto)
             # Se ubican DETRÁS del fondo MDF, ocupando el espacio desde pos_y + t_fondo hasta la pared posterior prof_mod
             y_amarre = prof_mod - eff_dist_ranura
-            alto_liston_num = 80.0
+            alto_liston_num = WorkshopConstants::LISTON_AMARRE_ALTO_MM
             alto_liston = alto_liston_num.mm
             esp_amarre = eff_dist_ranura
 

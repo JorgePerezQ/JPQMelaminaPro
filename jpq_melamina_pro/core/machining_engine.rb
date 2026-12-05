@@ -6,6 +6,7 @@
 # ==============================================================================
 
 require 'sketchup.rb'
+require_relative 'core/constants'
 
 module JPQMelaminaPro
   class MachiningEngine
@@ -27,7 +28,7 @@ module JPQMelaminaPro
         return { 'ok' => false, 'error' => 'Selecciona un módulo para mecanizar sus ensambles.' } unless modulo
 
         sistema = params['sistema'] || 'minifix_tarugo'
-        dist_borde_mm = (params['distancia_borde'] || 50.0).to_f
+        dist_borde_mm = (params['distancia_borde'] || WorkshopConstants::DISTANCIA_BORDE_PERFORACION_MM).to_f
 
         model.start_operation('JPQMelaminaPro: Mecanizado y Perforaciones', true)
 
@@ -45,14 +46,14 @@ module JPQMelaminaPro
             if nombre_pieza =~ /Piso|Techo|Repisa/i
               # Añadir metadatos de perforaciones
               mecanizados = [
-                { 'tipo' => 'perno_minifix', 'diametro_mm' => 8.0, 'profundidad_mm' => 34.0, 'x' => dist_borde_mm },
-                { 'tipo' => 'tarugo', 'diametro_mm' => 8.0, 'profundidad_mm' => 30.0, 'x' => dist_borde_mm + 32.0 }
+                { 'tipo' => 'perno_minifix', 'diametro_mm' => WorkshopConstants::PERFORACION_MINIFIX_DIAMETRO_MM, 'profundidad_mm' => WorkshopConstants::PERFORACION_MINIFIX_PROFUNDIDAD_MM, 'x' => dist_borde_mm },
+                { 'tipo' => 'tarugo', 'diametro_mm' => WorkshopConstants::TARUGO_DIAMETRO_MM, 'profundidad_mm' => WorkshopConstants::TARUGO_PROFUNDIDAD_MM, 'x' => dist_borde_mm + WorkshopConstants::PERFORACION_MINIFIX_OFFSET_MM }
               ]
               dict['mecanizados'] = mecanizados.to_json
               conteo += 1
             elsif nombre_pieza =~ /Lateral/i
               mecanizados = [
-                { 'tipo' => 'caja_minifix', 'diametro_mm' => 15.0, 'profundidad_mm' => 12.5, 'distancia_canto_mm' => 34.0 }
+                { 'tipo' => 'caja_minifix', 'diametro_mm' => WorkshopConstants::CAJA_MINIFIX_DIAMETRO_MM, 'profundidad_mm' => WorkshopConstants::CAJA_MINIFIX_PROFUNDIDAD_MM, 'distancia_canto_mm' => WorkshopConstants::PERFORACION_MINIFIX_DISTANCIA_CANTO_MM }
               ]
               dict['mecanizados'] = mecanizados.to_json
               conteo += 1

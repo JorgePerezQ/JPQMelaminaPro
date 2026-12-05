@@ -63,6 +63,8 @@ def build_rbz():
                             rel = os.path.relpath(src_file, sub_dir)
                             dst_file = os.path.join(dst_sub_dir, rel)
                             os.makedirs(os.path.dirname(dst_file), exist_ok=True)
+                            if os.path.exists(dst_file) and os.path.getsize(src_file) == os.path.getsize(dst_file) and os.path.getmtime(src_file) <= os.path.getmtime(dst_file):
+                                continue
                             try:
                                 shutil.copy2(src_file, dst_file)
                             except Exception as e:

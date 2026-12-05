@@ -10,6 +10,7 @@
 
 require 'sketchup.rb'
 require 'json'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class ElectricalEngine
@@ -20,9 +21,9 @@ module JPQMelaminaPro
       # Parámetros:
       #   - params (Hash):
       #       'ubicacion' ('bajo_altos' | 'laterales_librero' | 'repi_closet' | 'espejo'),
-      #       'ancho_canal' (Float, defecto 17.0 mm),
-      #       'prof_canal' (Float, defecto 7.0 mm),
-      #       'distancia_frente' (Float, defecto 50.0 mm)
+      #       'ancho_canal' (Float, defecto WorkshopConstants::LED_CANAL_ANCHO_MM),
+      #       'prof_canal' (Float, defecto WorkshopConstants::LED_CANAL_PROFUNDIDAD_MM),
+      #       'distancia_frente' (Float, defecto WorkshopConstants::LED_DISTANCIA_FRENTE_MM)
       # ========================================================================
       def apply_led_groove(params)
         model = Sketchup.active_model
@@ -33,8 +34,8 @@ module JPQMelaminaPro
         modulo ||= CabinetBuilder.ultimo_modulo_activo if defined?(CabinetBuilder) && CabinetBuilder.ultimo_modulo_activo && CabinetBuilder.ultimo_modulo_activo.valid?
         return { 'ok' => false, 'error' => 'Por favor selecciona un módulo para ranurar tiras LED.' } unless modulo
 
-        ancho_canal = (params['ancho_canal'] || 17.0).to_f
-        prof_canal  = (params['prof_canal'] || 7.0).to_f
+        ancho_canal = (params['ancho_canal'] || WorkshopConstants::LED_CANAL_ANCHO_MM).to_f
+        prof_canal  = (params['prof_canal'] || WorkshopConstants::LED_CANAL_PROFUNDIDAD_MM).to_f
         ubicacion   = params['ubicacion'] || 'bajo_altos'
 
         model.start_operation('JPQMelaminaPro: Ranurar Perfil LED 17x7mm', true)
@@ -88,7 +89,7 @@ module JPQMelaminaPro
         return { 'ok' => false, 'error' => 'Selecciona un módulo para calar dicroicos.' } unless modulo
 
         cant_spots = (params['cantidad'] || 2).to_i
-        diametro   = (params['diametro'] || 60.0).to_f
+        diametro   = (params['diametro'] || WorkshopConstants::DIROICO_DIAMETRO_60MM).to_f
 
         model.start_operation('JPQMelaminaPro: Calados para Dicroicos', true)
 

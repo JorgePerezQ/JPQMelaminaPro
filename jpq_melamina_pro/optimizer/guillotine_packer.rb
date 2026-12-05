@@ -6,6 +6,8 @@
 #              sentido obligatorio de la veta y genera diagramas secuenciales de corte.
 # ==============================================================================
 
+require_relative '../core/constants'
+
 module JPQMelaminaPro
   class GuillotinePacker
     # Representación de un rectángulo libre dentro de la plancha
@@ -36,10 +38,10 @@ module JPQMelaminaPro
 
         return { 'ok' => false, 'error' => 'No hay piezas de carpintería para optimizar.' } if piezas_entrada.empty?
 
-        tab_largo = (params['tablero_largo'] || 2440.0).to_f
-        tab_ancho = (params['tablero_ancho'] || 2140.0).to_f
-        refilado  = (params['refilado'] || 10.0).to_f
-        kerf      = (params['kerf'] || 4.0).to_f
+        tab_largo = (params['tablero_largo'] || WorkshopConstants::TABLERO_LARGO_MM).to_f
+        tab_ancho = (params['tablero_ancho'] || WorkshopConstants::TABLERO_ANCHO_MM).to_f
+        refilado  = (params['refilado'] || WorkshopConstants::REFILADO_POR_BORDE_MM).to_f
+        kerf      = (params['kerf'] || WorkshopConstants::KERF_SIERRA_MM).to_f
         estrategia = params['estrategia_corte'] || 'longitudinal'
 
         # Expandir piezas individuales según su cantidad

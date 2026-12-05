@@ -6,6 +6,7 @@
 
 require 'csv'
 require 'sketchup.rb'
+require_relative '../core/constants'
 
 module JPQMelaminaPro
   class CsvExporter

@@ -14,12 +14,14 @@ require 'sketchup.rb'
 require 'json'
 
 # Carga de módulos core
+require_relative 'core/constants'
 require_relative 'core/cabinet_builder'
 require_relative 'core/spatial_matrix_builder'
 require_relative 'core/kinematics_engine'
 require_relative 'core/profile_manager'
 require_relative 'core/electrical_engine'
 require_relative 'core/parametric_modifier'
+require_relative 'core/realtime_module_editor_tool'
 require_relative 'core/interior_divider'
 require_relative 'core/drawer_builder'
 require_relative 'core/groove_manager'
@@ -29,6 +31,8 @@ require_relative 'core/material_manager'
 require_relative 'core/doors_builder'
 require_relative 'core/tagger'
 require_relative 'core/cutlist_extractor'
+require_relative 'core/collision_detector'
+require_relative 'core/validation_engine'
 require_relative 'optimizer/guillotine_packer'
 require_relative 'exporters/csv_exporter'
 require_relative 'exporters/excel_exporter'
@@ -271,6 +275,17 @@ module JPQMelaminaPro
           params = JSON.parse(params_json)
           resultado = MachiningEngine.apply(params)
           responder_js(dialog, 'onMecanizadosAplicados', resultado)
+        end
+
+        # --- AUDITORÍA Y VALIDACIÓN ---
+        dialog.add_action_callback('auditarColisiones') do |_ctx, _params|
+          resultado = CollisionDetector.auditar_modelo
+          responder_js(dialog, 'onAuditoriaColisiones', resultado)
+        end
+
+        dialog.add_action_callback('validarModulo') do |_ctx, _params|
+          resultado = ValidationEngine.validar_modulo
+          responder_js(dialog, 'onValidacionModulo', resultado)
         end
       end
 
