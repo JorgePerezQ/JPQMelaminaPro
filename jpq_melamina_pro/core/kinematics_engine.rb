@@ -11,7 +11,7 @@
 
 require 'sketchup.rb'
 require 'json'
-require_relative 'core/constants'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class KinematicsEngine

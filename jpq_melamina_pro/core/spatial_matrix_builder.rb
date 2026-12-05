@@ -29,7 +29,7 @@ rescue => _e
   # Ignorar si no se puede escribir
 end
 
-require_relative 'core/constants'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class SpatialMatrixBuilder

@@ -9,7 +9,7 @@
 # ==============================================================================
 
 require 'sketchup.rb'
-require_relative 'core/constants'
+require_relative 'constants'
 
 module JPQMelaminaPro
   class RealtimeModuleEditorTool
