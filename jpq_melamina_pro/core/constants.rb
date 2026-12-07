@@ -97,7 +97,19 @@ module JPQMelaminaPro
     DIM_MIN_CORTE_MM                = 50.0   # Dimensión mínima segura de corte
     DIM_MAX_TABLERO_MM              = 2750.0 # Largo máximo de plancha comercial
     KERF_SIERRA_MM                  = 4.0    # Espesor de corte del disco
-    REFILADO_PERIMETRAL_MM          = 10.0   # Refilado por borde de plancha
+    REFILADO_PERIMETRAL_MM          = 10.0   # Refilado por borde de plancha (Regla 2.7)
+
+    # ==========================================================================
+    # FORMATOS COMERCIALES DE PLANCHA (varían por proveedor / marca)
+    # El optimizador recibe el formato elegido desde la UI; estos valores son el
+    # respaldo oficial cuando no se envía uno explícito.
+    # ==========================================================================
+    TABLERO_LARGO_MELAMINA_MM       = 2750.0 # Melamina estándar (largo)
+    TABLERO_ANCHO_MELAMINA_MM       = 1830.0 # Melamina estándar (ancho)
+    TABLERO_LARGO_MDF_MM            = 2440.0 # MDF estándar (largo)
+    TABLERO_ANCHO_MDF_MM            = 1220.0 # MDF estándar (ancho)
+    TABLERO_LARGO_MM                = TABLERO_LARGO_MELAMINA_MM # Respaldo genérico
+    TABLERO_ANCHO_MM                = TABLERO_ANCHO_MELAMINA_MM # Respaldo genérico
 
     # ==========================================================================
     # MECANIZADOS ELÉCTRICOS (BIM)

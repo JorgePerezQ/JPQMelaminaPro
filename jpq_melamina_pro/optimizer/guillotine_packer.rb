@@ -38,24 +38,31 @@ module JPQMelaminaPro
 
         return { 'ok' => false, 'error' => 'No hay piezas de carpintería para optimizar.' } if piezas_entrada.empty?
 
-        tab_largo = (params['tablero_largo'] || WorkshopConstants::TABLERO_LARGO_MM).to_f
-        tab_ancho = (params['tablero_ancho'] || WorkshopConstants::TABLERO_ANCHO_MM).to_f
-        refilado  = (params['refilado'] || WorkshopConstants::REFILADO_POR_BORDE_MM).to_f
+        tab_largo = (params['tablero_largo'] || WorkshopConstants::TABLERO_LARGO_MELAMINA_MM).to_f
+        tab_ancho = (params['tablero_ancho'] || WorkshopConstants::TABLERO_ANCHO_MELAMINA_MM).to_f
+        refilado  = (params['refilado'] || WorkshopConstants::REFILADO_PERIMETRAL_MM).to_f
         kerf      = (params['kerf'] || WorkshopConstants::KERF_SIERRA_MM).to_f
         estrategia = params['estrategia_corte'] || 'longitudinal'
 
-        # Expandir piezas individuales según su cantidad
+        # Expandir piezas individuales según su cantidad.
+        # Se propagan los metadatos reales de taller (material, espesor, ranura,
+        # condición de puerta y mecanizados) para que la hoja de corte los muestre.
         piezas_a_ubicar = []
         piezas_entrada.each do |p|
           cant = (p['cantidad'] || 1).to_i
           cant.times do |i|
             piezas_a_ubicar << {
-              'id'         => "#{p['id']}-#{i + 1}",
-              'nombre'     => p['nombre'] || "Pieza #{p['item_numero']}",
-              'w'          => (p['largo_neto'] || p['largo_bruto']).to_f,
-              'h'          => (p['ancho_neto'] || p['ancho_bruto']).to_f,
-              'material'   => p['material'] || 'Melamina 18mm',
-              'veta'       => p['veta'] || 'longitudinal'
+              'id'             => "#{p['id']}-#{i + 1}",
+              'nombre'         => p['nombre'] || "Pieza #{p['item_numero']}",
+              'w'              => (p['largo_neto'] || p['largo_bruto']).to_f,
+              'h'              => (p['ancho_neto'] || p['ancho_bruto']).to_f,
+              'material'       => p['material'] || 'Melamina 18mm',
+              'veta'           => p['veta'] || 'longitudinal',
+              'espesor'        => (p['espesor'] || 0).to_f,
+              'ranura'         => p['ranura'] || 'Ninguna',
+              'es_puerta'      => (p['es_puerta'] == true || p['es_puerta'] == 'true'),
+              'mecanizados'    => p['mecanizados'] || '[]',
+              'mecanizado_led' => p['mecanizado_led'] || ''
             }
           end
         end
@@ -82,13 +89,34 @@ module JPQMelaminaPro
 
         desperdicio_pct = superficie_bruta_total > 0 ? (((superficie_bruta_total - superficie_utilizada) / superficie_bruta_total) * 100.0).round(1) : 0.0
 
+        # Piezas que no pudieron ubicarse (ADITIVO): se comparan las piezas
+        # expandidas contra las realmente colocadas en los tableros. Antes se
+        # descartaban en silencio; ahora se reportan para que el taller las vea.
+        ids_ubicados = {}
+        tableros_totales.each do |t|
+          (t['piezas'] || []).each { |pz| ids_ubicados[pz['id']] = true }
+        end
+        piezas_no_cupieron = piezas_a_ubicar.reject { |pz| ids_ubicados[pz['id']] }.map do |pz|
+          {
+            'id'       => pz['id'],
+            'nombre'   => pz['nombre'],
+            'w'        => pz['w'],
+            'h'        => pz['h'],
+            'material' => pz['material'],
+            'espesor'  => pz['espesor'],
+            'ranura'   => pz['ranura'],
+            'motivo'   => 'No cabe en la plancha útil con la veta indicada'
+          }
+        end
+
         {
           'ok' => true,
           'total_tableros'        => tableros_totales.size,
           'superficie_total_m2'   => superficie_bruta_total.round(2),
           'superficie_util_m2'    => superficie_utilizada.round(2),
           'desperdicio_total_pct' => desperdicio_pct,
-          'tableros'              => tableros_totales
+          'tableros'              => tableros_totales,
+          'piezas_no_cupieron'    => piezas_no_cupieron
         }
       end
 
@@ -148,14 +176,20 @@ module JPQMelaminaPro
 
               orden_corte += 1
               piezas_ubicadas << {
-                'id'          => pieza['id'],
-                'nombre'      => pieza['nombre'],
-                'x'           => rect_elegido.x.round(1),
-                'y'           => rect_elegido.y.round(1),
-                'w'           => ancho_p.round(1),
-                'h'           => alto_p.round(1),
-                'rotada'      => mejor_rotacion,
-                'orden_corte' => orden_corte
+                'id'             => pieza['id'],
+                'nombre'         => pieza['nombre'],
+                'x'              => rect_elegido.x.round(1),
+                'y'              => rect_elegido.y.round(1),
+                'w'              => ancho_p.round(1),
+                'h'              => alto_p.round(1),
+                'rotada'         => mejor_rotacion,
+                'orden_corte'    => orden_corte,
+                'material'       => pieza['material'],
+                'espesor'        => pieza['espesor'],
+                'ranura'         => pieza['ranura'],
+                'es_puerta'      => pieza['es_puerta'],
+                'mecanizados'    => pieza['mecanizados'],
+                'mecanizado_led' => pieza['mecanizado_led']
               }
 
               # REGLA DE CORTE DE GUILLOTINA:

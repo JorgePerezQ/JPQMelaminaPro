@@ -8023,6 +8023,12 @@ function generarDespieceEstimadoLocal() {
       color_canto_L1: tap.color_canto_L1,
       color_canto_otros: tap.color_canto_otros,
       ranura: ranura,
+      /* Metadatos ADITIVOS para el optimizador y la hoja de corte. */
+      id: `PZ-${itemNum - 1}`,
+      veta: opts.veta || 'longitudinal',
+      es_puerta: (opts.es_puerta === true || /puerta/i.test(nomPieza)),
+      mecanizados: opts.mecanizados || '[]',
+      mecanizado_led: opts.mecanizado_led || '',
       ...opts
     };
   }
@@ -8897,7 +8903,14 @@ window.onDespieceExtraido = function(datos) {
       canto_A1: (p.canto_A1 !== undefined ? parseFloat(p.canto_A1) : 0.0).toFixed(1),
       canto_A2: (p.canto_A2 !== undefined ? parseFloat(p.canto_A2) : 0.0).toFixed(1),
       color_tapacanto: p.color_tapacanto || AppState.materialEstructura,
-      ranura: p.ranura || 'Ninguna'
+      ranura: p.ranura || 'Ninguna',
+      /* Metadatos ADITIVOS de taller para la hoja de corte y el optimizador. */
+      id: p.id || `PZ-${idx + 1}`,
+      veta: p.veta || 'longitudinal',
+      es_puerta: (p.es_puerta === true || p.es_puerta === 'true' || /puerta/i.test(p.nombre || '')),
+      mecanizados: p.mecanizados || '[]',
+      mecanizado_led: p.mecanizado_led || '',
+      etiqueta: p.etiqueta || ''
     }));
     renderizarTablaDespiece(AppState.despieceActual);
   }
