@@ -6924,6 +6924,14 @@ function evaluarEstandaresYSinColisiones(m, idx, t) {
       const holguraSup = tieneTecho ? holguraValid : 0;
       const zFondoMin = zIntBase - profRanuraInf + holguraInf;
       const zFondoMax = zTop + profRanuraSup - holguraSup;
+      // Extremos en X: el fondo entra en la ranura de cada lateral (si existen laterales).
+      // Regla 2.3: Ancho Fondo MDF = Ancho Interior Vano + (2 x Profundidad Ranura) - 2 mm
+      const profRanuraIzq = tieneLaterales ? profRanuraValid : 0;
+      const profRanuraDer = tieneLaterales ? profRanuraValid : 0;
+      const holguraIzq = tieneLaterales ? holguraValid : 0;
+      const holguraDer = tieneLaterales ? holguraValid : 0;
+      const xFondoMin = xOffsetInt - profRanuraIzq + holguraIzq;
+      const xFondoMax = (xOffsetInt + anchoInt) + profRanuraDer - holguraDer;
       piezasSolidas.push({
         nombre: "Fondo MDF Ranurado",
         minX: xFondoMin, maxX: xFondoMax,
@@ -7767,6 +7775,28 @@ function onModuloSeleccionado(datos) {
 function onNotificacion(datos) {
   if (datos && datos.mensaje) {
     mostrarNotificacion(datos.mensaje, datos.tipo || "info");
+  }
+}
+
+/**
+ * Callback de respuesta de SketchUp IPC tras construir la composición modular.
+ * Es invocado por Ruby (controller.rb -> responder_js) con el resultado de
+ * SpatialMatrixBuilder.construir_modulos_parametricos.
+ * @param {object} datos - { ok: boolean, error?: string, ... } devuelto por Ruby.
+ */
+function onComposicionModularCreada(datos) {
+  try {
+    const ok = !!(datos && datos.ok);
+    if (ok) {
+      mostrarNotificacion("Composición modular construida en SketchUp.", "success");
+    } else {
+      const detalle = (datos && datos.error) ? datos.error : "Error desconocido";
+      mostrarNotificacion("No se pudo construir la composición modular: " + detalle, "error");
+    }
+  } catch (err) {
+    if (window.console && console.error) {
+      console.error("[JPQMelaminaPro] Error en onComposicionModularCreada:", err);
+    }
   }
 }
 
