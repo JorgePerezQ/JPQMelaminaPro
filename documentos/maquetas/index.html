@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maquetas de rediseño UI — JPQ Melamina Pro</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body class="cmp">
+
+  <div class="cmp-wrap">
+    <div class="cmp-head">
+      <span class="logo" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff">
+        <svg class="ic"><use href="#i-cube"/></svg>
+      </span>
+      <div>
+        <h1 style="margin:0;font-size:24px;letter-spacing:-.4px">Maquetas de rediseño · JPQ Melamina Pro</h1>
+        <p class="muted" style="margin:2px 0 0;font-size:13px">3 propuestas interactivas · menos texto, menos casilleros, más manipulación directa · <b>la app real no fue modificada</b></p>
+      </div>
+    </div>
+
+    <div class="cmp-grid">
+
+      <article class="card cmp-card">
+        <img src="capturas/a.png" alt="Maqueta A" onerror="this.style.display='none'">
+        <div class="body">
+          <span class="tag">A · LIENZO TOTAL</span>
+          <h3>El mueble manda</h3>
+          <ul>
+            <li>El 3D ocupa toda la pantalla; el formulario desaparece.</li>
+            <li>Dock inferior de <b>6 iconos</b>; cada uno abre un panel corto.</li>
+            <li>Las medidas se cambian <b>arrastrando los puntos azules</b>.</li>
+            <li>Plantillas y materiales son tarjetas/muestras, no desplegables.</li>
+          </ul>
+          <a class="btn btn-primary" href="maqueta-a-lienzo.html"><svg class="ic ic-sm"><use href="#i-eye"/></svg>Abrir maqueta A</a>
+        </div>
+      </article>
+
+      <article class="card cmp-card">
+        <img src="capturas/b.png" alt="Maqueta B" onerror="this.style.display='none'">
+        <div class="body">
+          <span class="tag">B · ASISTENTE</span>
+          <h3>Una decisión por pantalla</h3>
+          <ul>
+            <li>5 pasos guiados: tipo → tamaño → material → módulos → listo.</li>
+            <li>Cero desplazamiento: siempre hay una sola pregunta.</li>
+            <li>Reparto de módulos <b>arrastrando los divisores</b>.</li>
+            <li>Vista previa viva a la izquierda en todo momento.</li>
+          </ul>
+          <a class="btn btn-primary" href="maqueta-b-asistente.html"><svg class="ic ic-sm"><use href="#i-eye"/></svg>Abrir maqueta B</a>
+        </div>
+      </article>
+
+      <article class="card cmp-card">
+        <img src="capturas/c.png" alt="Maqueta C" onerror="this.style.display='none'">
+        <div class="body">
+          <span class="tag">C · INSPECTOR CONTEXTUAL</span>
+          <h3>Toca la pieza, edita lo suyo</h3>
+          <ul>
+            <li>Tocas una puerta → solo aparecen sus opciones.</li>
+            <li>Riel izquierdo de iconos + <b>⌘K</b> para todo lo demás.</li>
+            <li>El inspector cambia según la pieza seleccionada.</li>
+            <li>Ideal para ajuste fino sin paneles gigantes.</li>
+          </ul>
+          <a class="btn btn-primary" href="maqueta-c-inspector.html"><svg class="ic ic-sm"><use href="#i-eye"/></svg>Abrir maqueta C</a>
+        </div>
+      </article>
+
+    </div>
+
+    <h2 style="margin:34px 0 10px;font-size:17px">Qué cambia frente a la UI actual</h2>
+    <div class="card" style="overflow:hidden">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--surface-2);text-align:left">
+            <th style="padding:10px 14px">Hoy</th>
+            <th style="padding:10px 14px">En las maquetas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-top:1px solid var(--border)"><td style="padding:10px 14px">Panel izquierdo con 5 acordeones y ~80 campos</td><td style="padding:10px 14px">Dock de 6 iconos / inspector por pieza</td></tr>
+          <tr style="border-top:1px solid var(--border)"><td style="padding:10px 14px">Desplegables para plantillas y materiales</td><td style="padding:10px 14px">Tarjetas con miniatura y muestras de color</td></tr>
+          <tr style="border-top:1px solid var(--border)"><td style="padding:10px 14px">Medidas tecleadas en casilleros</td><td style="padding:10px 14px">Arrastre directo sobre el modelo + deslizadores</td></tr>
+          <tr style="border-top:1px solid var(--border)"><td style="padding:10px 14px">Etiquetas y textos de ayuda permanentes</td><td style="padding:10px 14px">Iconos + tooltip bajo demanda</td></tr>
+          <tr style="border-top:1px solid var(--border)"><td style="padding:10px 14px">Todo visible a la vez (marea)</td><td style="padding:10px 14px">Revelado progresivo: solo lo necesario ahora</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:18px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+      <svg class="ic" style="color:var(--primary);margin-top:2px"><use href="#i-sparkles"/></svg>
+      <div style="font-size:13px;line-height:1.6">
+        <b>Recomendación:</b> usar <b>A</b> como base (lienzo + dock) y sumar el inspector de <b>C</b> para la edición fina;
+        <b>B</b> queda como "modo guiado" para usuarios nuevos o para cotizar rápido.
+        Las tres comparten el mismo motor visual, así que se pueden combinar sin rehacer nada.
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:22px;font-size:12px">
+      Las maquetas son prototipos navegables: no están conectadas a la lógica real (perfiles, despiece, optimización).
+      Todo vive en <code>documentos/maquetas/</code> y se abre con doble clic.
+    </p>
+  </div>
+
+  <script src="mock-cabinet.js"></script>
+</body>
+</html>

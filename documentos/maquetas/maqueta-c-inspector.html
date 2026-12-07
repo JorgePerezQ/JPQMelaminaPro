@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta C · Inspector contextual — JPQ Melamina Pro</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg class="ic ic-sm"><use href="#i-cube"/></svg></span>
+      JPQ
+      <span class="badge">C · Inspector</span>
+    </div>
+
+    <!-- Buscador = command palette: todo se hace escribiendo, sin menús -->
+    <button class="btn" id="btnCmd" style="width:min(420px,40vw);justify-content:space-between;height:36px">
+      <span class="row" style="gap:8px"><svg class="ic ic-sm"><use href="#i-search"/></svg><span class="muted">Buscar acción…</span></span>
+      <span class="kbd">⌘K</span>
+    </button>
+
+    <div class="topbar-group">
+      <button class="icon-btn" data-tip="Deshacer"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" data-tip="Rehacer"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="icon-btn" id="btnTheme" data-tip="Tema"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <a class="icon-btn" href="index.html" data-tip="Comparador"><svg class="ic"><use href="#i-grid"/></svg></a>
+    </div>
+  </header>
+
+  <!-- Riel de herramientas: solo iconos -->
+  <nav class="rail glass" id="rail">
+    <button class="icon-btn on" data-tool="select" data-tip="Seleccionar" data-tip-pos="right"><svg class="ic"><use href="#i-cursor"/></svg></button>
+    <button class="icon-btn" data-tool="dim" data-tip="Cotas" data-tip-pos="right"><svg class="ic"><use href="#i-ruler"/></svg></button>
+    <button class="icon-btn" data-tool="mat" data-tip="Material" data-tip-pos="right"><svg class="ic"><use href="#i-palette"/></svg></button>
+    <button class="icon-btn" data-tool="mod" data-tip="Módulos" data-tip-pos="right"><svg class="ic"><use href="#i-cube"/></svg></button>
+    <button class="icon-btn" data-tool="int" data-tip="Interior" data-tip-pos="right"><svg class="ic"><use href="#i-shelf"/></svg></button>
+    <button class="icon-btn" data-tool="cut" data-tip="Despiece" data-tip-pos="right"><svg class="ic"><use href="#i-scissors"/></svg></button>
+  </nav>
+
+  <div class="canvas canvas-grid"></div>
+  <div class="cabinet-stage" style="inset:52px 330px 24px 70px">
+    <div data-cabinet style="width:100%;height:100%"></div>
+  </div>
+
+  <div class="status-chips" id="statusChips" style="left:76px"></div>
+
+  <!-- Inspector: muestra SOLO lo que corresponde a la pieza tocada -->
+  <aside class="inspector glass" id="inspector"></aside>
+
+  <div class="hint glass"><span class="pulse"></span> Toca una pieza del mueble</div>
+
+  <!-- Command palette -->
+  <div class="cmdk" id="cmdk">
+    <div class="cmdk-box glass">
+      <div class="cmdk-input">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input type="text" id="cmdInput" placeholder="¿Qué quieres hacer?" autocomplete="off">
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="cmdk-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <script src="mock-cabinet.js"></script>
+  <script>
+    const M = window.MockUI;
+    let cab = null;
+
+    /* ------------------------------------------------- inspector por pieza */
+    function partInfo(id) {
+      if (!id) return { icon: 'i-cube', title: 'Mueble completo', kind: 'mueble' };
+      if (id.startsWith('puerta')) return { icon: 'i-door', title: 'Puerta', kind: 'puerta' };
+      if (id.startsWith('cajon')) return { icon: 'i-drawer', title: 'Cajón', kind: 'cajon' };
+      if (id.startsWith('repisa')) return { icon: 'i-shelf', title: 'Repisa', kind: 'repisa' };
+      if (id.startsWith('mod')) return { icon: 'i-cube', title: 'Módulo ' + (+id.replace('mod', '') + 1), kind: 'modulo' };
+      if (id === 'zocalo') return { icon: 'i-box', title: 'Zócalo', kind: 'zocalo' };
+      return { icon: 'i-layers', title: 'Tablero', kind: 'tablero' };
+    }
+
+    function swatches(sel) {
+      return '<div class="grid-4">' + M.materials.map(function (m) {
+        return '<div class="swatch' + (cab.state[sel] === m.c ? ' on' : '') + '" data-set="' + sel + '" data-v="' + m.c + '" data-tip="' + m.n + '" style="background:' + m.c + '"></div>';
+      }).join('') + '</div>';
+    }
+
+    function dimsBlock() {
+      const s = cab.state;
+      const f = function (dim, label, icon, min, max) {
+        return '<div class="field"><div class="lbl"><svg class="ic ic-sm"><use href="#' + icon + '"/></svg>' + label + '</div>' +
+          '<div class="row"><input type="range" data-dim="' + dim + '" min="' + min + '" max="' + max + '" step="10" value="' + s[dim] + '">' +
+          '<div class="val" data-val="' + dim + '">' + s[dim] + '<small>mm</small></div></div></div>';
+      };
+      return f('w', 'Ancho', 'i-arrowsH', 300, 6000) + f('h', 'Alto', 'i-arrowsV', 300, 3000) + f('d', 'Profundidad', 'i-box', 250, 1200);
+    }
+
+    function renderInspector() {
+      const s = cab.state;
+      const info = partInfo(s.selected);
+      let html = '<h4><svg class="ic"><use href="#' + info.icon + '"/></svg>' + info.title +
+        (s.selected ? '<span class="sp" style="flex:1"></span><button class="icon-btn" id="btnDesel" style="width:28px;height:28px"><svg class="ic ic-sm"><use href="#i-x"/></svg></button>' : '') + '</h4>';
+
+      if (info.kind === 'mueble') {
+        html += '<div class="sec">' + dimsBlock() + '</div>' +
+          '<div class="sec"><div class="row"><span class="t-xs muted fw7">ESPESOR</span><span class="sp"></span>' +
+          '<div class="seg" data-seg="t">' + [15, 18, 36].map(function (v) {
+            return '<button data-v="' + v + '" class="' + (s.t == v ? 'on' : '') + '">' + v + '</button>';
+          }).join('') + '</div></div>' +
+          '<div class="row"><svg class="ic ic-sm t2"><use href="#i-box"/></svg><span class="t-sm fw7">Zócalo</span>' +
+          '<label class="switch"><input type="checkbox" id="chkZoc" ' + (s.zocalo > 0 ? 'checked' : '') + '><span></span></label>' +
+          '<span class="sp"></span><span class="t-sm fw7" data-val="zocalo">' + s.zocalo + '</span></div></div>' +
+          '<div class="sec"><div class="lbl t-xs muted fw7" style="margin-bottom:8px">MATERIAL</div>' + swatches('material') + '</div>' +
+          '<div class="sec"><div class="row"><span class="t-xs muted fw7">MÓDULOS</span><span class="sp"></span>' +
+          '<div class="stepper"><button data-cnt="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>' +
+          '<span class="num" data-val="nmod">' + s.modules.length + '</span>' +
+          '<button data-cnt="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div></div>';
+      } else if (info.kind === 'puerta') {
+        html += '<div class="sec"><div class="row"><span class="t-xs muted fw7">APERTURA</span><span class="sp"></span>' +
+          '<div class="seg"><button class="on">Izq</button><button>Der</button></div></div>' +
+          '<div class="row"><span class="t-xs muted fw7">BISAGRAS</span><span class="sp"></span>' +
+          '<div class="stepper"><button data-hng="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button><span class="num">3</span>' +
+          '<button data-hng="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div>' +
+          '<div class="row"><span class="t-xs muted fw7">LUZ</span><span class="sp"></span>' +
+          '<input type="range" id="rngLuz" min="1" max="6" step="0.5" value="' + s.luz + '" style="width:120px">' +
+          '<span class="t-sm fw7" data-val="luz">' + s.luz + '</span></div></div>' +
+          '<div class="sec"><div class="lbl t-xs muted fw7" style="margin-bottom:8px">COLOR</div>' + swatches('material') + '</div>';
+      } else if (info.kind === 'cajon') {
+        const i = +s.selected.match(/\d+/)[0];
+        const m = s.modules[i] || {};
+        html += '<div class="sec"><div class="row"><span class="t-xs muted fw7">CAJONES</span><span class="sp"></span>' +
+          '<div class="stepper"><button data-drw="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>' +
+          '<span class="num" data-val="drawers">' + (m.drawers || 3) + '</span>' +
+          '<button data-drw="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div>' +
+          '<div class="row"><span class="t-xs muted fw7">CORREDERA</span><span class="sp"></span>' +
+          '<div class="seg"><button class="on">Oculta</button><button>Visible</button></div></div></div>' +
+          '<div class="sec"><div class="lbl t-xs muted fw7" style="margin-bottom:8px">COLOR</div>' + swatches('material') + '</div>';
+      } else if (info.kind === 'repisa' || info.kind === 'modulo') {
+        const i = +s.selected.match(/\d+/)[0];
+        const m = s.modules[i] || {};
+        html += '<div class="sec"><div class="row"><span class="t-xs muted fw7">TIPO</span><span class="sp"></span>' +
+          '<div class="seg">' + ['puertas', 'cajones', 'abierto'].map(function (t) {
+            return '<button data-type="' + i + '" data-v="' + t + '" class="' + (m.type === t ? 'on' : '') + '">' +
+              '<svg class="ic ic-sm"><use href="#' + M.typeIcon[t] + '"/></svg></button>';
+          }).join('') + '</div></div>' +
+          '<div class="row"><span class="t-xs muted fw7">REPISAS</span><span class="sp"></span>' +
+          '<div class="stepper"><button data-sh="-1" data-i="' + i + '"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>' +
+          '<span class="num" data-val="shelves">' + (m.shelves || 0) + '</span>' +
+          '<button data-sh="1" data-i="' + i + '"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div></div>' +
+          '<div class="sec"><div class="lbl t-xs muted fw7" style="margin-bottom:8px">INTERIOR</div>' +
+          '<div class="grid-4">' + ['#F1EFEA', '#DCCDB8', '#4A4F57', '#C9A27A'].map(function (c) {
+            return '<div class="swatch' + (s.interior === c ? ' on' : '') + '" data-set="interior" data-v="' + c + '" style="background:' + c + '"></div>';
+          }).join('') + '</div></div>';
+      } else if (info.kind === 'zocalo') {
+        html += '<div class="sec"><div class="field"><div class="lbl"><svg class="ic ic-sm"><use href="#i-arrowsV"/></svg>Alto</div>' +
+          '<div class="row"><input type="range" id="rngZoc" min="0" max="300" step="5" value="' + s.zocalo + '">' +
+          '<div class="val" data-val="zocalo">' + s.zocalo + '</div></div></div>' +
+          '<div class="field"><div class="lbl"><svg class="ic ic-sm"><use href="#i-arrowsH"/></svg>Retranqueo</div>' +
+          '<div class="row"><input type="range" id="rngRet" min="0" max="120" step="5" value="' + s.retranqueo + '">' +
+          '<div class="val" data-val="retranqueo">' + s.retranqueo + '</div></div></div></div>';
+      } else {
+        html += '<div class="sec"><div class="row"><span class="t-xs muted fw7">ESPESOR</span><span class="sp"></span>' +
+          '<div class="seg" data-seg="t">' + [15, 18, 36].map(function (v) {
+            return '<button data-v="' + v + '" class="' + (s.t == v ? 'on' : '') + '">' + v + '</button>';
+          }).join('') + '</div></div>' +
+          '<div class="row"><span class="t-xs muted fw7">LISTONES</span><span class="sp"></span>' +
+          '<div class="stepper"><button><svg class="ic ic-sm"><use href="#i-minus"/></svg></button><span class="num">2</span>' +
+          '<button><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div></div>' +
+          '<div class="sec"><div class="lbl t-xs muted fw7" style="margin-bottom:8px">COLOR</div>' + swatches('material') + '</div>';
+      }
+
+      html += '<div style="flex:1"></div>' +
+        '<div class="row" style="border-top:1px solid var(--border);padding-top:10px">' +
+        '<button class="btn btn-ghost" style="flex:1"><svg class="ic ic-sm"><use href="#i-copy"/></svg>Duplicar</button>' +
+        '<button class="btn btn-ghost" style="flex:1;color:var(--danger)"><svg class="ic ic-sm"><use href="#i-trash"/></svg>Quitar</button></div>';
+
+      document.getElementById('inspector').innerHTML = html;
+    }
+
+    function syncChips() {
+      const s = cab.state;
+      const mat = M.materials.find(function (m) { return m.c === s.material; });
+      document.getElementById('statusChips').innerHTML =
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-ruler"/></svg>' + s.w + ' × ' + s.h + ' × ' + s.d + '</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-palette"/></svg>' + (mat ? mat.n : 'Personalizado') + '</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-cube"/></svg>' + s.modules.length + ' mód.</span>';
+    }
+
+    /* ------------------------------------------------------ command palette */
+    const ACTIONS = [
+      { icon: 'i-layers', t: 'Plantilla: Cocina', run: function () { const p = M.presets.cocina; cab.set({ w: p.w, h: p.h, d: p.d, zocalo: p.zocalo, modules: JSON.parse(JSON.stringify(p.modules)), widths: null }); } },
+      { icon: 'i-layers', t: 'Plantilla: Clóset', run: function () { const p = M.presets.closet; cab.set({ w: p.w, h: p.h, d: p.d, zocalo: p.zocalo, modules: JSON.parse(JSON.stringify(p.modules)), widths: null }); } },
+      { icon: 'i-palette', t: 'Material: Grafito', run: function () { cab.set({ material: '#4A4F57' }); } },
+      { icon: 'i-palette', t: 'Material: Roble Cendra', run: function () { cab.set({ material: '#C9A27A' }); } },
+      { icon: 'i-cube', t: 'Añadir módulo', run: function () { const mods = cab.state.modules.concat([{ type: 'puertas' }]); cab.set({ modules: mods, widths: null }); } },
+      { icon: 'i-scissors', t: 'Generar despiece', run: function () { flash('Despiece generado'); } },
+      { icon: 'i-sparkles', t: 'Optimizar planchas', run: function () { flash('Optimizado: 88% de aprovechamiento'); } },
+      { icon: 'i-eye', t: 'Mostrar / ocultar cotas', run: function () { cab.set({ showDims: !cab.state.showDims }); } },
+      { icon: 'i-box', t: 'Quitar zócalo', run: function () { cab.set({ zocalo: 0 }); } }
+    ];
+
+    function flash(msg) {
+      const el = document.createElement('div');
+      el.className = 'hint glass';
+      el.style.cssText = 'left:50%;transform:translateX(-50%);bottom:24px;z-index:80';
+      el.innerHTML = '<svg class="ic ic-sm" style="color:var(--accent)"><use href="#i-check"/></svg>' + msg;
+      document.body.appendChild(el);
+      setTimeout(function () { el.remove(); }, 1800);
+    }
+
+    function renderCmd(q) {
+      const list = ACTIONS.filter(function (a) { return a.t.toLowerCase().indexOf((q || '').toLowerCase()) >= 0; });
+      document.getElementById('cmdList').innerHTML = list.map(function (a, i) {
+        return '<div class="cmdk-item' + (i === 0 ? ' on' : '') + '" data-act="' + ACTIONS.indexOf(a) + '">' +
+          '<svg class="ic ic-sm"><use href="#' + a.icon + '"/></svg><span>' + a.t + '</span><span class="sp"></span>' +
+          '<svg class="ic ic-sm muted"><use href="#i-right"/></svg></div>';
+      }).join('') || '<div class="cmdk-item muted">Sin resultados</div>';
+    }
+
+    function openCmd() {
+      document.getElementById('cmdk').classList.add('open');
+      const inp = document.getElementById('cmdInput');
+      inp.value = '';
+      renderCmd('');
+      setTimeout(function () { inp.focus(); }, 30);
+    }
+    function closeCmd() { document.getElementById('cmdk').classList.remove('open'); }
+
+    /* ------------------------------------------------------------ eventos */
+    document.addEventListener('cabinet-ready', function (e) {
+      cab = e.detail;
+      cab.on('change', function () { syncChips(); renderInspector(); });
+      cab.on('select', function () { renderInspector(); });
+      syncChips();
+      renderInspector();
+    });
+
+    document.getElementById('inspector').addEventListener('click', function (e) {
+      const s = cab.state;
+      if (e.target.closest('#btnDesel')) { cab.select(null); return; }
+      const set = e.target.closest('[data-set]');
+      if (set) { cab.set({ [set.getAttribute('data-set')]: set.getAttribute('data-v') }); return; }
+      const seg = e.target.closest('[data-seg="t"] button');
+      if (seg) { cab.set({ t: +seg.getAttribute('data-v') }); return; }
+      const cnt = e.target.closest('[data-cnt]');
+      if (cnt) {
+        const n = Math.max(1, Math.min(6, s.modules.length + (+cnt.getAttribute('data-cnt'))));
+        const mods = [];
+        for (let i = 0; i < n; i++) mods.push(s.modules[i] || { type: 'puertas' });
+        cab.set({ modules: mods, widths: null });
+        return;
+      }
+      const drw = e.target.closest('[data-drw]');
+      if (drw) {
+        const i = +s.selected.match(/\d+/)[0];
+        const mods = s.modules.slice();
+        mods[i] = Object.assign({}, mods[i], { drawers: Math.max(1, Math.min(6, (mods[i].drawers || 3) + (+drw.getAttribute('data-drw')))) });
+        cab.set({ modules: mods });
+        return;
+      }
+      const sh = e.target.closest('[data-sh]');
+      if (sh) {
+        const i = +sh.getAttribute('data-i');
+        const mods = s.modules.slice();
+        mods[i] = Object.assign({}, mods[i], { type: 'abierto', shelves: Math.max(0, Math.min(8, (mods[i].shelves || 0) + (+sh.getAttribute('data-sh')))) });
+        cab.set({ modules: mods });
+        return;
+      }
+      const ty = e.target.closest('[data-type]');
+      if (ty) {
+        const i = +ty.getAttribute('data-type');
+        const mods = s.modules.slice();
+        mods[i] = Object.assign({}, mods[i], { type: ty.getAttribute('data-v') });
+        cab.set({ modules: mods });
+        return;
+      }
+      const hng = e.target.closest('[data-hng]');
+      if (hng) {
+        const el = hng.parentNode.querySelector('.num');
+        el.textContent = Math.max(2, Math.min(5, (+el.textContent) + (+hng.getAttribute('data-hng'))));
+        return;
+      }
+      const segBtn = e.target.closest('.seg button:not([data-v])');
+      if (segBtn) {
+        segBtn.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === segBtn); });
+      }
+    });
+
+    document.getElementById('inspector').addEventListener('input', function (e) {
+      const t = e.target;
+      if (t.hasAttribute('data-dim')) cab.set({ [t.getAttribute('data-dim')]: +t.value });
+      else if (t.id === 'rngZoc') cab.set({ zocalo: +t.value });
+      else if (t.id === 'rngRet') cab.set({ retranqueo: +t.value });
+      else if (t.id === 'rngLuz') cab.set({ luz: +t.value });
+    });
+    document.getElementById('inspector').addEventListener('change', function (e) {
+      if (e.target.id === 'chkZoc') cab.set({ zocalo: e.target.checked ? 100 : 0 });
+    });
+
+    document.getElementById('rail').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-tool]');
+      if (!b) return;
+      document.querySelectorAll('#rail .icon-btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+      const tool = b.getAttribute('data-tool');
+      if (tool === 'dim') cab.set({ showDims: true });
+      if (tool === 'mod') cab.select('mod0');
+      if (tool === 'int') cab.select('mod1');
+      if (tool === 'mat') cab.select('lat_der');
+      if (tool === 'cut') flash('Despiece: 12 piezas · 1 plancha');
+      if (tool === 'select') cab.select(null);
+    });
+
+    document.getElementById('btnCmd').addEventListener('click', openCmd);
+    document.getElementById('cmdk').addEventListener('click', function (e) {
+      if (e.target.id === 'cmdk') { closeCmd(); return; }
+      const it = e.target.closest('[data-act]');
+      if (it) { ACTIONS[+it.getAttribute('data-act')].run(); closeCmd(); }
+    });
+    document.getElementById('cmdInput').addEventListener('input', function (e) { renderCmd(e.target.value); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') closeCmd();
+      if (e.key === 'Enter' && document.getElementById('cmdk').classList.contains('open')) {
+        const first = document.querySelector('#cmdList .cmdk-item[data-act]');
+        if (first) { ACTIONS[+first.getAttribute('data-act')].run(); closeCmd(); }
+      }
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      const d = document.documentElement;
+      d.dataset.theme = d.dataset.theme === 'dark' ? '' : 'dark';
+    });
+  </script>
+</body>
+</html>

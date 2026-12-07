@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta B · Asistente paso a paso — JPQ Melamina Pro</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg class="ic ic-sm"><use href="#i-cube"/></svg></span>
+      JPQ
+      <span class="badge">B · Asistente</span>
+    </div>
+    <div class="topbar-group">
+      <button class="icon-btn" id="btnTheme" data-tip="Tema"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <a class="icon-btn" href="index.html" data-tip="Comparador"><svg class="ic"><use href="#i-grid"/></svg></a>
+    </div>
+  </header>
+
+  <div class="wizard">
+    <div class="wizard-shell card">
+
+      <!-- Vista previa viva: el usuario ve el resultado sin leer nada -->
+      <aside class="wizard-side">
+        <div class="t-xs fw7" style="opacity:.75;letter-spacing:.08em">VISTA PREVIA</div>
+        <div class="cabinet-mini"><div data-cabinet style="width:100%;height:100%"></div></div>
+        <div class="row" id="sideChips" style="flex-wrap:wrap;gap:6px"></div>
+      </aside>
+
+      <main class="wizard-main">
+        <div class="wizard-head">
+          <div class="dots" id="dots"></div>
+          <span class="badge" id="stepLabel">1 / 5</span>
+        </div>
+
+        <div class="wizard-body">
+
+          <!-- PASO 1 · TIPO -->
+          <section class="step on" data-step="1">
+            <h2 class="big-q">¿Qué vas a construir?</h2>
+            <p class="sub-q">Elige una base. Todo se puede ajustar después.</p>
+            <div class="card-grid" id="gridTypes"></div>
+          </section>
+
+          <!-- PASO 2 · TAMAÑO -->
+          <section class="step" data-step="2">
+            <h2 class="big-q">Tamaño</h2>
+            <p class="sub-q">Arrastra los deslizadores o usa una medida rápida.</p>
+            <div class="dim-big">
+              <div class="field">
+                <div class="lbl"><svg class="ic ic-sm"><use href="#i-arrowsH"/></svg>Ancho</div>
+                <div class="val" data-val="w">2400<small>mm</small></div>
+                <input type="range" data-dim="w" min="300" max="6000" step="10" value="2400">
+              </div>
+              <div class="field">
+                <div class="lbl"><svg class="ic ic-sm"><use href="#i-arrowsV"/></svg>Alto</div>
+                <div class="val" data-val="h">2100<small>mm</small></div>
+                <input type="range" data-dim="h" min="300" max="3000" step="10" value="2100">
+              </div>
+              <div class="field">
+                <div class="lbl"><svg class="ic ic-sm"><use href="#i-box"/></svg>Profundidad</div>
+                <div class="val" data-val="d">600<small>mm</small></div>
+                <input type="range" data-dim="d" min="250" max="1200" step="10" value="600">
+              </div>
+            </div>
+            <div class="row" style="margin-top:18px;flex-wrap:wrap">
+              <span class="t-xs muted fw7">RÁPIDO</span>
+              <span class="sp"></span>
+              <button class="chip" data-quick="600">600</button>
+              <button class="chip" data-quick="900">900</button>
+              <button class="chip" data-quick="1200">1200</button>
+              <button class="chip" data-quick="1800">1800</button>
+              <button class="chip" data-quick="2400">2400</button>
+            </div>
+            <div class="row" style="margin-top:14px">
+              <svg class="ic ic-sm t2"><use href="#i-box"/></svg>
+              <span class="t-sm fw7">Zócalo</span>
+              <label class="switch"><input type="checkbox" id="chkZoc" checked><span></span></label>
+              <span class="sp"></span>
+              <input type="range" id="rngZoc" min="0" max="300" step="5" value="100" style="width:180px">
+              <span class="t-sm fw7" data-val="zocalo">100</span>
+            </div>
+          </section>
+
+          <!-- PASO 3 · MATERIAL -->
+          <section class="step" data-step="3">
+            <h2 class="big-q">Material</h2>
+            <p class="sub-q">Toca una muestra. El interior se elige aparte.</p>
+            <div class="grid-4" id="gridMats" style="gap:14px"></div>
+            <div class="row" style="margin-top:18px">
+              <span class="t-xs muted fw7">INTERIOR</span>
+              <span class="sp"></span>
+              <div class="swatch sm" data-int="#F1EFEA" style="background:#F1EFEA" data-tip="Blanco"></div>
+              <div class="swatch sm" data-int="#DCCDB8" style="background:#DCCDB8" data-tip="Lino"></div>
+              <div class="swatch sm" data-int="#4A4F57" style="background:#4A4F57" data-tip="Grafito"></div>
+            </div>
+            <div class="row" style="margin-top:14px">
+              <div class="seg" style="width:100%">
+                <button class="on" style="flex:1">Unicolor</button>
+                <button style="flex:1">Bicolor</button>
+                <button style="flex:1">RH</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 4 · MÓDULOS -->
+          <section class="step" data-step="4">
+            <h2 class="big-q">Módulos</h2>
+            <p class="sub-q">Arrastra los divisores para repartir el ancho.</p>
+            <div class="splitter" id="splitter"></div>
+            <div class="row" style="margin-top:16px">
+              <span class="t-xs muted fw7">CANTIDAD</span>
+              <span class="sp"></span>
+              <div class="stepper">
+                <button data-cnt="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>
+                <span class="num" data-val="nmod">3</span>
+                <button data-cnt="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button>
+              </div>
+              <button class="btn" id="btnEq"><svg class="ic ic-sm"><use href="#i-arrowsH"/></svg>Igualar</button>
+            </div>
+            <div class="row">
+              <span class="t-xs muted fw7">TIPO</span>
+              <span class="sp"></span>
+              <span id="typeChips" class="row" style="gap:6px"></span>
+            </div>
+            <div class="row">
+              <span class="t-xs muted fw7">LUZ</span>
+              <span class="sp"></span>
+              <input type="range" id="rngLuz" min="1" max="6" step="0.5" value="3" style="width:180px">
+              <span class="t-sm fw7" data-val="luz">3</span>
+            </div>
+          </section>
+
+          <!-- PASO 5 · LISTO -->
+          <section class="step" data-step="5">
+            <h2 class="big-q">Todo listo</h2>
+            <p class="sub-q">Revisa el resumen y genera el despiece.</p>
+            <div class="grid-3" id="stats"></div>
+            <div class="row" id="summary" style="margin-top:16px;flex-wrap:wrap;gap:6px"></div>
+            <button class="btn btn-primary btn-lg" style="width:100%;margin-top:18px">
+              <svg class="ic"><use href="#i-scissors"/></svg>Generar despiece
+            </button>
+            <button class="btn btn-ghost" style="width:100%;margin-top:8px">
+              <svg class="ic ic-sm"><use href="#i-eye"/></svg>Ver en 3D
+            </button>
+          </section>
+
+        </div>
+
+        <div class="wizard-foot">
+          <button class="btn btn-ghost" id="btnBack"><svg class="ic ic-sm"><use href="#i-left"/></svg>Atrás</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-primary btn-lg" id="btnNext">Siguiente<svg class="ic ic-sm"><use href="#i-right"/></svg></button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="mock-cabinet.js"></script>
+  <script>
+    const M = window.MockUI;
+    let cab = null, step = 1;
+    const STEPS = 5;
+
+    /* ------------------------------------------------------------- pasos */
+    function goStep(n) {
+      step = Math.max(1, Math.min(STEPS, n));
+      document.querySelectorAll('.step').forEach(function (s) {
+        s.classList.toggle('on', +s.getAttribute('data-step') === step);
+      });
+      document.getElementById('dots').innerHTML = Array.from({ length: STEPS }, function (_, i) {
+        return '<span class="dot' + (i + 1 === step ? ' on' : (i + 1 < step ? ' done' : '')) + '"></span>';
+      }).join('');
+      document.getElementById('stepLabel').textContent = step + ' / ' + STEPS;
+      document.getElementById('btnBack').style.visibility = step === 1 ? 'hidden' : 'visible';
+      document.getElementById('btnNext').innerHTML = step === STEPS
+        ? '<svg class="ic ic-sm"><use href="#i-check"/></svg>Finalizar'
+        : 'Siguiente<svg class="ic ic-sm"><use href="#i-right"/></svg>';
+      sync();
+    }
+
+    /* --------------------------------------------------------- render UI */
+    function renderTypes() {
+      document.getElementById('gridTypes').innerHTML = Object.keys(M.presets).map(function (k) {
+        return '<div class="pick" data-preset="' + k + '">' + M.thumb(k) + '<b>' + M.presets[k].n + '</b></div>';
+      }).join('');
+    }
+
+    function renderMats() {
+      document.getElementById('gridMats').innerHTML = M.materials.map(function (m) {
+        return '<div class="col" style="align-items:center;gap:6px">' +
+          '<div class="swatch lg" data-mat="' + m.c + '" style="background:' + m.c + '"></div>' +
+          '<span class="t-xs fw7 t2">' + m.n + '</span></div>';
+      }).join('');
+    }
+
+    function widths() {
+      const s = cab.state;
+      if (s.widths && s.widths.length === s.modules.length) return s.widths.slice();
+      return s.modules.map(function () { return s.w / s.modules.length; });
+    }
+
+    function renderSplitter() {
+      const s = cab.state, ws = widths(), total = ws.reduce(function (a, b) { return a + b; }, 0) || 1;
+      let acc = 0, html = '';
+      s.modules.forEach(function (m, i) {
+        const left = acc / total * 100, w = ws[i] / total * 100;
+        html += '<div class="mod" data-mod="' + i + '" style="left:' + left.toFixed(2) + '%;width:' + w.toFixed(2) + '%">' +
+          '<svg class="ic"><use href="#' + M.typeIcon[m.type] + '"/></svg>' +
+          '<span>' + Math.round(ws[i]) + '</span></div>';
+        acc += ws[i];
+        if (i < s.modules.length - 1) html += '<div class="div" data-div="' + i + '" style="left:' + (acc / total * 100).toFixed(2) + '%"></div>';
+      });
+      document.getElementById('splitter').innerHTML = html;
+
+      document.getElementById('typeChips').innerHTML = s.modules.map(function (m, i) {
+        return '<button class="chip ico" data-type="' + i + '" data-tip="Módulo ' + (i + 1) + ' · ' + m.type + '">' +
+          '<svg class="ic ic-sm"><use href="#' + M.typeIcon[m.type] + '"/></svg></button>';
+      }).join('');
+    }
+
+    function renderSummary() {
+      const s = cab.state;
+      const mat = M.materials.find(function (m) { return m.c === s.material; });
+      const piezas = 8 + s.modules.length * 4;
+      document.getElementById('stats').innerHTML =
+        '<div class="card" style="padding:16px;text-align:center"><div class="t-num">' + piezas + '</div><div class="t-xs muted fw7">PIEZAS</div></div>' +
+        '<div class="card" style="padding:16px;text-align:center"><div class="t-num">1</div><div class="t-xs muted fw7">PLANCHA</div></div>' +
+        '<div class="card" style="padding:16px;text-align:center"><div class="t-num">88%</div><div class="t-xs muted fw7">APROVECH.</div></div>';
+      document.getElementById('summary').innerHTML =
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-ruler"/></svg>' + s.w + ' × ' + s.h + ' × ' + s.d + '</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-palette"/></svg>' + (mat ? mat.n : 'Personalizado') + '</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-cube"/></svg>' + s.modules.length + ' módulos</span>' +
+        (s.zocalo ? '<span class="badge"><svg class="ic ic-sm"><use href="#i-box"/></svg>Zócalo ' + s.zocalo + '</span>' : '') +
+        '<span class="badge ok"><svg class="ic ic-sm"><use href="#i-check"/></svg>Sin colisiones</span>';
+      document.getElementById('sideChips').innerHTML =
+        '<span class="badge" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">' + s.w + '×' + s.h + '×' + s.d + '</span>' +
+        '<span class="badge" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">' + s.modules.length + ' mód.</span>';
+    }
+
+    function sync() {
+      if (!cab) return;
+      const s = cab.state;
+      document.querySelectorAll('[data-val]').forEach(function (el) {
+        const k = el.getAttribute('data-val');
+        if (k === 'nmod') el.textContent = s.modules.length;
+        else if (k === 'zocalo') el.textContent = s.zocalo;
+        else if (k === 'luz') el.textContent = s.luz;
+        else el.innerHTML = s[k] + '<small>mm</small>';
+      });
+      document.querySelectorAll('input[data-dim]').forEach(function (r) { r.value = s[r.getAttribute('data-dim')]; });
+      const rz = document.getElementById('rngZoc'); if (rz) rz.value = s.zocalo;
+      const cz = document.getElementById('chkZoc'); if (cz) cz.checked = s.zocalo > 0;
+      const rl = document.getElementById('rngLuz'); if (rl) rl.value = s.luz;
+      document.querySelectorAll('[data-mat]').forEach(function (sw) { sw.classList.toggle('on', sw.getAttribute('data-mat') === s.material); });
+      document.querySelectorAll('[data-quick]').forEach(function (c) { c.classList.toggle('on', +c.getAttribute('data-quick') === s.w); });
+      if (step === 4) renderSplitter();
+      if (step === 5) renderSummary();
+      document.getElementById('sideChips').innerHTML =
+        '<span class="badge" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">' + s.w + '×' + s.h + '×' + s.d + '</span>' +
+        '<span class="badge" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">' + s.modules.length + ' mód.</span>';
+    }
+
+    /* ---------------------------------------------------------- eventos */
+    document.addEventListener('cabinet-ready', function (e) {
+      cab = e.detail;
+      cab.on('change', sync);
+      renderTypes();
+      renderMats();
+      goStep(1);
+    });
+
+    document.getElementById('btnNext').addEventListener('click', function () { goStep(step + 1); });
+    document.getElementById('btnBack').addEventListener('click', function () { goStep(step - 1); });
+
+    document.body.addEventListener('click', function (e) {
+      const preset = e.target.closest('[data-preset]');
+      if (preset) {
+        const p = M.presets[preset.getAttribute('data-preset')];
+        cab.set({ w: p.w, h: p.h, d: p.d, zocalo: p.zocalo, modules: JSON.parse(JSON.stringify(p.modules)), widths: null });
+        document.querySelectorAll('[data-preset]').forEach(function (t) { t.classList.toggle('on', t === preset); });
+        setTimeout(function () { goStep(2); }, 180);
+        return;
+      }
+      const mat = e.target.closest('[data-mat]');
+      if (mat) { cab.set({ material: mat.getAttribute('data-mat') }); return; }
+      const int = e.target.closest('[data-int]');
+      if (int) { cab.set({ interior: int.getAttribute('data-int') }); return; }
+      const quick = e.target.closest('[data-quick]');
+      if (quick) { cab.set({ w: +quick.getAttribute('data-quick') }); return; }
+      const cnt = e.target.closest('[data-cnt]');
+      if (cnt) {
+        const n = Math.max(1, Math.min(6, cab.state.modules.length + (+cnt.getAttribute('data-cnt'))));
+        const mods = [];
+        for (let i = 0; i < n; i++) mods.push(cab.state.modules[i] || { type: 'puertas' });
+        cab.set({ modules: mods, widths: null });
+        return;
+      }
+      const type = e.target.closest('[data-type]');
+      if (type) {
+        const i = +type.getAttribute('data-type');
+        const mods = cab.state.modules.slice();
+        mods[i] = Object.assign({}, mods[i], { type: M.typeNext[mods[i].type] });
+        cab.set({ modules: mods });
+        return;
+      }
+      const segBtn = e.target.closest('.seg button');
+      if (segBtn) {
+        segBtn.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === segBtn); });
+      }
+    });
+
+    document.body.addEventListener('input', function (e) {
+      const t = e.target;
+      if (t.hasAttribute('data-dim')) cab.set({ [t.getAttribute('data-dim')]: +t.value });
+      else if (t.id === 'rngZoc') cab.set({ zocalo: +t.value });
+      else if (t.id === 'rngLuz') cab.set({ luz: +t.value });
+    });
+    document.body.addEventListener('change', function (e) {
+      if (e.target.id === 'chkZoc') cab.set({ zocalo: e.target.checked ? 100 : 0 });
+    });
+
+    document.getElementById('btnEq').addEventListener('click', function () { cab.set({ widths: null }); });
+
+    /* arrastre de divisores del paso 4 */
+    let dragDiv = null;
+    document.getElementById('splitter').addEventListener('pointerdown', function (e) {
+      const d = e.target.closest('[data-div]');
+      if (!d) return;
+      const ws = widths();
+      dragDiv = { i: +d.getAttribute('data-div'), x: e.clientX, ws: ws, total: ws.reduce(function (a, b) { return a + b; }, 0) };
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragDiv) return;
+      const box = document.getElementById('splitter').getBoundingClientRect();
+      const mmPerPx = dragDiv.total / box.width;
+      const delta = (e.clientX - dragDiv.x) * mmPerPx;
+      const ws = dragDiv.ws.slice();
+      const a = ws[dragDiv.i], b = ws[dragDiv.i + 1];
+      const na = Math.max(150, Math.min(a + b - 150, a + delta));
+      ws[dragDiv.i] = na;
+      ws[dragDiv.i + 1] = a + b - na;
+      cab.set({ widths: ws });
+    });
+    window.addEventListener('pointerup', function () { dragDiv = null; });
+
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      const d = document.documentElement;
+      d.dataset.theme = d.dataset.theme === 'dark' ? '' : 'dark';
+    });
+  </script>
+</body>
+</html>

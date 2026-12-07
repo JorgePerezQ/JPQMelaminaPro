@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta A · Lienzo total — JPQ Melamina Pro</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body>
+
+  <!-- ======================= BARRA SUPERIOR (solo iconos) ======================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg class="ic ic-sm"><use href="#i-cube"/></svg></span>
+      JPQ
+      <span class="badge">A · Lienzo total</span>
+    </div>
+    <div class="topbar-group">
+      <button class="icon-btn" data-tip="Deshacer  ⌘Z" data-tip-pos="below"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" data-tip="Rehacer  ⇧⌘Z"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="icon-btn" id="btnTheme" data-tip="Tema"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <a class="icon-btn" href="index.html" data-tip="Comparador"><svg class="ic"><use href="#i-grid"/></svg></a>
+    </div>
+  </header>
+
+  <!-- ======================= LIENZO 3D A PANTALLA COMPLETA ======================= -->
+  <div class="canvas canvas-grid"></div>
+  <div class="cabinet-stage">
+    <div data-cabinet style="width:100%;height:100%"></div>
+  </div>
+
+  <!-- Resumen en chips: reemplaza los bloques de texto -->
+  <div class="status-chips" id="statusChips"></div>
+
+  <!-- ======================= DOCK FLOTANTE (6 acciones) ======================= -->
+  <nav class="dock glass" id="dock">
+    <button class="icon-btn" data-panel="dim" data-tip="Dimensiones"><svg class="ic ic-lg"><use href="#i-ruler"/></svg></button>
+    <button class="icon-btn" data-panel="tpl" data-tip="Plantillas"><svg class="ic ic-lg"><use href="#i-layers"/></svg></button>
+    <button class="icon-btn" data-panel="mat" data-tip="Material"><svg class="ic ic-lg"><use href="#i-palette"/></svg></button>
+    <span class="sep"></span>
+    <button class="icon-btn" data-panel="mod" data-tip="Módulos"><svg class="ic ic-lg"><use href="#i-cube"/></svg></button>
+    <button class="icon-btn" data-panel="int" data-tip="Interior"><svg class="ic ic-lg"><use href="#i-shelf"/></svg></button>
+    <span class="sep"></span>
+    <button class="icon-btn" data-panel="cut" data-tip="Despiece"><svg class="ic ic-lg"><use href="#i-scissors"/></svg></button>
+  </nav>
+
+  <!-- Panel contextual: aparece SOLO lo que se necesita -->
+  <div class="popover glass" id="pop"></div>
+
+  <!-- Herramientas de vista -->
+  <div class="vp-tools glass">
+    <button class="icon-btn" data-tip="Girar" data-tip-pos="right"><svg class="ic"><use href="#i-rotate"/></svg></button>
+    <button class="icon-btn" data-tip="Pantalla completa" data-tip-pos="right"><svg class="ic"><use href="#i-maximize"/></svg></button>
+    <button class="icon-btn" data-tip="Ver cotas" data-tip-pos="right" id="btnDims"><svg class="ic"><use href="#i-eye"/></svg></button>
+  </div>
+
+  <div class="hint glass"><span class="pulse"></span> Arrastra los puntos azules · toca una pieza</div>
+
+  <script src="mock-cabinet.js"></script>
+  <script>
+    /* ------------------------------------------------------------------ datos */
+    const PRESETS = {
+      cocina:     { n: 'Cocina',      w: 2400, h: 2100, d: 600, zocalo: 100, modules: [{ type: 'puertas' }, { type: 'cajones', drawers: 3 }, { type: 'puertas' }] },
+      torre:      { n: 'Torre',       w: 600,  h: 2100, d: 600, zocalo: 100, modules: [{ type: 'puertas' }, { type: 'cajones', drawers: 3 }] },
+      closet:     { n: 'Clóset',      w: 1800, h: 2400, d: 600, zocalo: 0,   modules: [{ type: 'puertas' }, { type: 'abierto', shelves: 4 }, { type: 'puertas' }] },
+      escritorio: { n: 'Escritorio',  w: 1400, h: 750,  d: 600, zocalo: 0,   modules: [{ type: 'cajones', drawers: 3 }, { type: 'abierto', shelves: 1 }] },
+      vanity:     { n: 'Vanity',      w: 900,  h: 850,  d: 500, zocalo: 100, modules: [{ type: 'cajones', drawers: 2 }, { type: 'puertas' }] },
+      biblioteca: { n: 'Biblioteca',  w: 1200, h: 2000, d: 350, zocalo: 0,   modules: [{ type: 'abierto', shelves: 5 }, { type: 'abierto', shelves: 5 }] }
+    };
+
+    const MATS = [
+      { n: 'Roble Cendra', c: '#C9A27A' }, { n: 'Blanco Nieve', c: '#F4F4F0' },
+      { n: 'Nogal Terracota', c: '#8A5A3C' }, { n: 'Grafito', c: '#4A4F57' },
+      { n: 'Lino Chiaro', c: '#DCCDB8' }, { n: 'Teca Lira', c: '#B07C4F' },
+      { n: 'Azul Lago', c: '#5B7C99' }, { n: 'Negro Profundo', c: '#2B2B2E' }
+    ];
+
+    const TYPE_ICON = { puertas: 'i-door', cajones: 'i-drawer', abierto: 'i-shelf' };
+    const TYPE_NEXT = { puertas: 'cajones', cajones: 'abierto', abierto: 'puertas' };
+
+    /* miniaturas SVG para las plantillas (sin texto, solo forma) */
+    function thumb(key) {
+      const p = PRESETS[key];
+      const n = p.modules.length;
+      const W = 74, H = 58, pad = 4;
+      const mw = (W - pad * 2) / n;
+      let inner = '';
+      p.modules.forEach(function (m, i) {
+        const x = pad + i * mw;
+        inner += '<rect x="' + x.toFixed(1) + '" y="' + pad + '" width="' + (mw - 2).toFixed(1) + '" height="' + (H - pad * 2 - (p.zocalo ? 6 : 0)) + '" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>';
+        if (m.type === 'puertas') inner += '<line x1="' + (x + mw / 2 - 1).toFixed(1) + '" y1="' + pad + '" x2="' + (x + mw / 2 - 1).toFixed(1) + '" y2="' + (H - pad - (p.zocalo ? 6 : 0)) + '" stroke="currentColor" stroke-width="1.2"/>';
+        if (m.type === 'cajones') for (let k = 1; k < (m.drawers || 3); k++) inner += '<line x1="' + x.toFixed(1) + '" y1="' + (pad + (H - pad * 2 - 6) * k / (m.drawers || 3)).toFixed(1) + '" x2="' + (x + mw - 2).toFixed(1) + '" y2="' + (pad + (H - pad * 2 - 6) * k / (m.drawers || 3)).toFixed(1) + '" stroke="currentColor" stroke-width="1.2"/>';
+        if (m.type === 'abierto') for (let k = 1; k <= (m.shelves || 2); k++) inner += '<line x1="' + x.toFixed(1) + '" y1="' + (pad + (H - pad * 2) * k / ((m.shelves || 2) + 1)).toFixed(1) + '" x2="' + (x + mw - 2).toFixed(1) + '" y2="' + (pad + (H - pad * 2) * k / ((m.shelves || 2) + 1)).toFixed(1) + '" stroke="currentColor" stroke-width="1.2"/>';
+      });
+      if (p.zocalo) inner += '<rect x="' + (pad + 3) + '" y="' + (H - pad - 5) + '" width="' + (W - pad * 2 - 6) + '" height="5" fill="currentColor" opacity=".35"/>';
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" fill="none">' + inner + '</svg>';
+    }
+
+    /* ------------------------------------------------------------- paneles */
+    function panelDim(c) {
+      const f = function (dim, label, icon, min, max) {
+        return '<div class="field">' +
+          '<div class="lbl"><svg class="ic ic-sm"><use href="#' + icon + '"/></svg>' + label + '</div>' +
+          '<div class="row"><input type="range" data-dim="' + dim + '" min="' + min + '" max="' + max + '" step="10" value="' + c.state[dim] + '">' +
+          '<div class="val" data-val="' + dim + '">' + c.state[dim] + '<small>mm</small></div></div></div>';
+      };
+      return f('w', 'Ancho', 'i-arrowsH', 300, 6000) + f('h', 'Alto', 'i-arrowsV', 300, 3000) + f('d', 'Profundidad', 'i-box', 250, 1200) +
+        '<div class="row" style="margin-top:6px">' +
+        '<span class="t-xs muted fw7">ESPESOR</span><span class="sp"></span>' +
+        '<div class="seg" data-seg="t">' + [15, 18, 36].map(function (v) {
+          return '<button data-v="' + v + '" class="' + (c.state.t == v ? 'on' : '') + '">' + v + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="row">' +
+        '<svg class="ic ic-sm t2"><use href="#i-box"/></svg><span class="t-sm fw7">Zócalo</span>' +
+        '<label class="switch"><input type="checkbox" id="chkZoc" ' + (c.state.zocalo > 0 ? 'checked' : '') + '><span></span></label>' +
+        '<span class="sp"></span>' +
+        '<input type="range" id="rngZoc" min="0" max="300" step="5" value="' + c.state.zocalo + '" style="width:120px">' +
+        '<span class="t-sm fw7" data-val="zocalo">' + c.state.zocalo + '</span></div>';
+    }
+
+    function panelTpl() {
+      return '<div class="grid-3">' + Object.keys(PRESETS).map(function (k) {
+        return '<div class="tile" data-preset="' + k + '">' + thumb(k) + '<span>' + PRESETS[k].n + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    function panelMat(c) {
+      return '<div class="field"><div class="lbl"><svg class="ic ic-sm"><use href="#i-palette"/></svg>Exterior</div>' +
+        '<div class="grid-4">' + MATS.map(function (m) {
+          return '<div class="swatch' + (c.state.material === m.c ? ' on' : '') + '" data-mat="' + m.c + '" data-tip="' + m.n + '" style="background:' + m.c + '"></div>';
+        }).join('') + '</div></div>' +
+        '<div class="row" style="margin-top:12px"><span class="t-xs muted fw7">INTERIOR</span><span class="sp"></span>' +
+        '<div class="swatch sm" data-int="#F1EFEA" style="background:#F1EFEA" data-tip="Blanco"></div>' +
+        '<div class="swatch sm" data-int="#DCCDB8" style="background:#DCCDB8" data-tip="Lino"></div>' +
+        '<div class="swatch sm" data-int="#4A4F57" style="background:#4A4F57" data-tip="Grafito"></div></div>' +
+        '<div class="row"><div class="seg" style="width:100%"><button class="on" style="flex:1">Unicolor</button><button style="flex:1">Bicolor</button><button style="flex:1">RH</button></div></div>';
+    }
+
+    function panelMod(c) {
+      const mods = c.state.modules.map(function (m, i) {
+        return '<button class="chip ico" data-mod="' + i + '" data-tip="Módulo ' + (i + 1) + ' · ' + m.type + '"><svg class="ic ic-sm"><use href="#' + TYPE_ICON[m.type] + '"/></svg></button>';
+      }).join('');
+      return '<div class="row"><span class="t-xs muted fw7">CANTIDAD</span><span class="sp"></span>' +
+        '<div class="stepper"><button data-cnt="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>' +
+        '<span class="num" data-val="nmod">' + c.state.modules.length + '</span>' +
+        '<button data-cnt="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div>' +
+        '<div class="row"><span class="t-xs muted fw7">TIPO</span><span class="sp"></span>' + mods + '</div>' +
+        '<div class="row"><span class="t-xs muted fw7">LUZ</span><span class="sp"></span>' +
+        '<input type="range" id="rngLuz" min="1" max="6" step="0.5" value="' + c.state.luz + '" style="width:130px">' +
+        '<span class="t-sm fw7" data-val="luz">' + c.state.luz + '</span></div>' +
+        '<button class="btn" style="width:100%;margin-top:10px"><svg class="ic ic-sm"><use href="#i-arrowsH"/></svg>Distribuir equitativo</button>';
+    }
+
+    function panelInt(c) {
+      const eq = [['i-shelf', 'Repisas', true], ['i-drawer', 'Cajones', false], ['i-shirt', 'Barral', false], ['i-box', 'Zapatera', false]];
+      return '<div class="grid-2">' + eq.map(function (e) {
+        return '<div class="tile' + (e[2] ? ' on' : '') + '" data-eq="' + e[1] + '"><svg class="ic"><use href="#' + e[0] + '"/></svg><span>' + e[1] + '</span></div>';
+      }).join('') + '</div>' +
+        '<div class="row" style="margin-top:12px"><span class="t-xs muted fw7">REPISAS</span><span class="sp"></span>' +
+        '<div class="stepper"><button data-sh="-1"><svg class="ic ic-sm"><use href="#i-minus"/></svg></button>' +
+        '<span class="num" data-val="shelves">' + (c.state.modules[1] && c.state.modules[1].shelves || 2) + '</span>' +
+        '<button data-sh="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg></button></div></div>';
+    }
+
+    function panelCut() {
+      const a = [['i-scissors', 'Corte'], ['i-sparkles', 'Optimizar'], ['i-tag', 'Etiquetas'], ['i-download', 'Exportar']];
+      return '<div class="grid-2">' + a.map(function (x) {
+        return '<button class="btn" style="height:52px;justify-content:flex-start"><svg class="ic"><use href="#' + x[0] + '"/></svg>' + x[1] + '</button>';
+      }).join('') + '</div>' +
+        '<div class="row" style="margin-top:10px"><span class="badge ok"><svg class="ic ic-sm"><use href="#i-check"/></svg>12 piezas</span>' +
+        '<span class="badge">1 plancha</span><span class="badge warn">88% uso</span></div>';
+    }
+
+    const PANELS = {
+      dim: { icon: 'i-ruler', title: 'Dimensiones', render: panelDim },
+      tpl: { icon: 'i-layers', title: 'Plantillas', render: panelTpl },
+      mat: { icon: 'i-palette', title: 'Material', render: panelMat },
+      mod: { icon: 'i-cube', title: 'Módulos', render: panelMod },
+      int: { icon: 'i-shelf', title: 'Interior', render: panelInt },
+      cut: { icon: 'i-scissors', title: 'Despiece', render: panelCut }
+    };
+
+    /* ------------------------------------------------------------- render */
+    let cab = null, current = null;
+    const pop = document.getElementById('pop');
+
+    function openPanel(key) {
+      if (current === key) { closePanel(); return; }
+      current = key;
+      const p = PANELS[key];
+      pop.innerHTML = '<div class="popover-head"><svg class="ic"><use href="#' + p.icon + '"/></svg>' +
+        '<span class="ttl">' + p.title + '</span><span class="sp"></span>' +
+        '<button class="icon-btn" id="popClose" style="width:28px;height:28px"><svg class="ic ic-sm"><use href="#i-x"/></svg></button></div>' +
+        p.render(cab);
+      pop.classList.add('open');
+      document.querySelectorAll('#dock .icon-btn').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-panel') === key);
+      });
+    }
+    function closePanel() {
+      current = null;
+      pop.classList.remove('open');
+      document.querySelectorAll('#dock .icon-btn').forEach(function (b) { b.classList.remove('on'); });
+    }
+
+    function syncChips() {
+      const s = cab.state;
+      const mat = MATS.find(function (m) { return m.c === s.material; });
+      document.getElementById('statusChips').innerHTML =
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-ruler"/></svg>' + s.w + ' × ' + s.h + ' × ' + s.d + '</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-palette"/></svg>' + (mat ? mat.n : 'Personalizado') + ' · ' + s.t + 'mm</span>' +
+        '<span class="badge"><svg class="ic ic-sm"><use href="#i-cube"/></svg>' + s.modules.length + ' módulos</span>' +
+        (s.zocalo ? '<span class="badge"><svg class="ic ic-sm"><use href="#i-box"/></svg>Zócalo ' + s.zocalo + '</span>' : '');
+    }
+
+    function syncPanel() {
+      if (!current) return;
+      const s = cab.state;
+      pop.querySelectorAll('[data-val]').forEach(function (el) {
+        const k = el.getAttribute('data-val');
+        if (k === 'nmod') el.textContent = s.modules.length;
+        else if (k === 'shelves') el.textContent = (s.modules.find(function (m) { return m.type === 'abierto'; }) || {}).shelves || 0;
+        else if (k === 'zocalo') el.textContent = s.zocalo;
+        else if (k === 'luz') el.textContent = s.luz;
+        else el.innerHTML = s[k] + '<small>mm</small>';
+      });
+      pop.querySelectorAll('input[data-dim]').forEach(function (r) { r.value = s[r.getAttribute('data-dim')]; });
+      const rz = pop.querySelector('#rngZoc'); if (rz) rz.value = s.zocalo;
+      const rl = pop.querySelector('#rngLuz'); if (rl) rl.value = s.luz;
+      const cz = pop.querySelector('#chkZoc'); if (cz) cz.checked = s.zocalo > 0;
+      pop.querySelectorAll('[data-mat]').forEach(function (sw) { sw.classList.toggle('on', sw.getAttribute('data-mat') === s.material); });
+      pop.querySelectorAll('[data-seg="t"] button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === s.t); });
+      if (current === 'mod') {
+        const row = pop.querySelector('[data-mod]') ? pop.querySelector('[data-mod]').parentNode : null;
+        if (row) {
+          const mods = s.modules.map(function (m, i) {
+            return '<button class="chip ico" data-mod="' + i + '" data-tip="Módulo ' + (i + 1) + ' · ' + m.type + '"><svg class="ic ic-sm"><use href="#' + TYPE_ICON[m.type] + '"/></svg></button>';
+          }).join('');
+          row.innerHTML = '<span class="t-xs muted fw7">TIPO</span><span class="sp"></span>' + mods;
+        }
+      }
+    }
+
+    /* ------------------------------------------------------------- eventos */
+    document.addEventListener('cabinet-ready', function (e) {
+      cab = e.detail;
+      cab.on('change', function () { syncChips(); syncPanel(); });
+      cab.on('select', function () { /* la maqueta A no usa inspector */ });
+      syncChips();
+      openPanel('dim');
+    });
+
+    document.getElementById('dock').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-panel]');
+      if (b) openPanel(b.getAttribute('data-panel'));
+    });
+
+    pop.addEventListener('click', function (e) {
+      if (e.target.closest('#popClose')) { closePanel(); return; }
+      const preset = e.target.closest('[data-preset]');
+      if (preset) {
+        const p = PRESETS[preset.getAttribute('data-preset')];
+        cab.set({ w: p.w, h: p.h, d: p.d, zocalo: p.zocalo, modules: JSON.parse(JSON.stringify(p.modules)) });
+        pop.querySelectorAll('[data-preset]').forEach(function (t) { t.classList.toggle('on', t === preset); });
+        return;
+      }
+      const mat = e.target.closest('[data-mat]');
+      if (mat) { cab.set({ material: mat.getAttribute('data-mat') }); return; }
+      const int = e.target.closest('[data-int]');
+      if (int) { cab.set({ interior: int.getAttribute('data-int') }); return; }
+      const seg = e.target.closest('[data-seg="t"] button');
+      if (seg) { cab.set({ t: +seg.getAttribute('data-v') }); return; }
+      const mod = e.target.closest('[data-mod]');
+      if (mod) {
+        const i = +mod.getAttribute('data-mod');
+        const mods = cab.state.modules.slice();
+        mods[i] = Object.assign({}, mods[i], { type: TYPE_NEXT[mods[i].type] });
+        cab.set({ modules: mods });
+        return;
+      }
+      const cnt = e.target.closest('[data-cnt]');
+      if (cnt) {
+        const n = Math.max(1, Math.min(6, cab.state.modules.length + (+cnt.getAttribute('data-cnt'))));
+        const mods = [];
+        for (let i = 0; i < n; i++) mods.push(cab.state.modules[i] || { type: 'puertas' });
+        cab.set({ modules: mods });
+        return;
+      }
+      const sh = e.target.closest('[data-sh]');
+      if (sh) {
+        const mods = cab.state.modules.map(function (m) {
+          if (m.type !== 'abierto') return m;
+          return Object.assign({}, m, { shelves: Math.max(0, Math.min(8, (m.shelves || 2) + (+sh.getAttribute('data-sh')))) });
+        });
+        cab.set({ modules: mods });
+        return;
+      }
+      const eq = e.target.closest('[data-eq]');
+      if (eq) eq.classList.toggle('on');
+    });
+
+    pop.addEventListener('input', function (e) {
+      const t = e.target;
+      if (t.hasAttribute('data-dim')) cab.set({ [t.getAttribute('data-dim')]: +t.value });
+      else if (t.id === 'rngZoc') cab.set({ zocalo: +t.value });
+      else if (t.id === 'rngLuz') cab.set({ luz: +t.value });
+    });
+    pop.addEventListener('change', function (e) {
+      if (e.target.id === 'chkZoc') cab.set({ zocalo: e.target.checked ? 100 : 0 });
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      const d = document.documentElement;
+      d.dataset.theme = d.dataset.theme === 'dark' ? '' : 'dark';
+    });
+    document.getElementById('btnDims').addEventListener('click', function () {
+      cab.set({ showDims: !cab.state.showDims });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  </script>
+</body>
+</html>
