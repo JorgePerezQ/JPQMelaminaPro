@@ -1,0 +1,89 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_dock.css
+   Descripción: Estilos del dock flotante de iconos y de su panel contextual
+                (Modo Lienzo — Propuesta A). El panel aparece solo cuando el
+                usuario toca un icono y muestra controles cortos.
+
+                Capa ADITIVA: clases con prefijo uil-; no redefine estilos existentes.
+   ============================================================================== */
+
+/* ---------- Dock ---------- */
+.uil-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.uil-dock > * + * { margin-left: 4px; }
+
+.uil-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+
+.uil-dock-btn .svg-icon { width: 21px; height: 21px; }
+
+.uil-dock-btn:hover {
+  background: var(--bg-hover);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.uil-dock-btn.on {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ---------- Panel contextual ---------- */
+/* Se ancla a la izquierda para no tapar el modelo 3D del centro. */
+.uil-pop {
+  position: fixed;
+  left: 16px;
+  bottom: 78px;
+  z-index: 61;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+html[data-ui-modo="lienzo"] .uil-pop.open { display: block; }
+
+.uil-pop-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.uil-pop-ttl {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.uil-pop-body { font-size: 12px; }

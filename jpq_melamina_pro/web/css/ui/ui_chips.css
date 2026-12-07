@@ -1,0 +1,48 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_chips.css
+   Descripción: Estilos del resumen de estado en chips y de la barra flotante de
+                herramientas de viewport de los modos modernos.
+
+                Capa ADITIVA: clases con prefijo uil-.
+   ============================================================================== */
+
+/* ---------- Chips de estado ---------- */
+/* #uilChips vive dentro del contenedor del canvas (position: relative) para no
+   invadir las barras superiores del viewport ni la barra de módulos centrada. */
+#uilChips {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 26;
+  max-width: 34%;
+}
+
+/* Clase genérica de fila de chips (también usada dentro de paneles). */
+.uil-chips { flex-wrap: wrap; }
+
+.uil-chips > * {
+  margin: 0 6px 6px 0;
+}
+
+/* ---------- Barra de herramientas de viewport ---------- */
+.uil-vp-tools {
+  position: fixed;
+  right: 332px;
+  bottom: 18px;
+  z-index: 50;
+  flex-direction: column;
+  padding: 5px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.uil-vp-tools > * + * { margin-top: 2px; }
+
+html[data-ui-modo="guiado"] .uil-vp-tools { right: 16px; }
+
+@media (max-width: 1100px) {
+  .uil-chips { max-width: 92vw; }
+  html[data-ui-modo="lienzo"] .uil-vp-tools { right: 16px; bottom: 74px; }
+}

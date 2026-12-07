@@ -3578,6 +3578,67 @@ const Preview3D = (function() {
     }
   }
 
+  /**
+   * Proyecta un punto del mundo (mm) a coordenadas CSS (px) relativas al canvas.
+   * Función ADITIVA para capas de interfaz externas (ej. manijas de arrastre de cotas
+   * del Modo Lienzo). No altera el render ni el estado interno del motor.
+   * Usa exactamente la misma matemática de proyección que render() para que las
+   * manijas coincidan píxel a píxel con el modelo dibujado.
+   * @param {number} x - Coordenada X del mundo en mm (ancho).
+   * @param {number} y - Coordenada Y del mundo en mm (profundidad).
+   * @param {number} z - Coordenada Z del mundo en mm (alto).
+   * @returns {{px:number, py:number, profundidadVista:number}|null} Punto proyectado o null si no hay lienzo/dimensiones.
+   */
+  function proyectarPuntoMundo(x, y, z) {
+    if (!canvas) return null;
+
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(200, Math.floor(rect.height));
+
+    const d = currentData;
+    const anchoTotal = d.ancho_total || 0;
+    const altoTotal = d.alto_total || 0;
+    const profTotal = d.prof_total || 0;
+    if (anchoTotal <= 0 || altoTotal <= 0 || profTotal <= 0) return null;
+
+    const maxDim = Math.max(anchoTotal, altoTotal, profTotal);
+    const scale = ((Math.min(w, h) * 0.58) / maxDim) * camera.zoom;
+    const centerX = w / 2;
+    const centerY = h / 2 + (altoTotal * scale * 0.12);
+
+    const cosA = Math.cos(camera.azimuth);
+    const sinA = Math.sin(camera.azimuth);
+    const cosE = Math.cos(camera.elevation);
+    const sinE = Math.sin(camera.elevation);
+
+    const dx = x - (anchoTotal / 2);
+    const dy = y - (profTotal / 2);
+    const dz = z - (altoTotal / 2);
+
+    const x1 = (dx * cosA) - (dy * sinA);
+    const y1 = (dx * sinA) + (dy * cosA);
+
+    const y2 = (y1 * cosE) - (dz * sinE);
+    const z2 = (y1 * sinE) + (dz * cosE);
+
+    return {
+      px: centerX + (x1 * scale),
+      py: centerY - (z2 * scale),
+      profundidadVista: y2
+    };
+  }
+
+  /**
+   * Devuelve una copia superficial de las caras proyectadas en el último frame.
+   * Función ADITIVA de solo lectura para hit-testing desde capas de interfaz externas
+   * (ej. inspector contextual del Modo Lienzo). No modifica el motor.
+   * @returns {Array} Caras con {puntos, moduloIndex, idPieza, nombrePieza, esMovil, tipoMovil, ...}
+   */
+  function obtenerCarasRenderizadas() {
+    return Array.isArray(carasRenderizadas) ? carasRenderizadas.slice() : [];
+  }
+
   // API Pública del Motor Preview3D
   const api = {
     init,
@@ -3603,7 +3664,9 @@ const Preview3D = (function() {
     generarPrismas: generarPrismasModulos,
     calcularListonesZocaloEstandar,
     resolverArchivoTextura,
-    obtenerTexturaPatron
+    obtenerTexturaPatron,
+    proyectarPuntoMundo,
+    obtenerCarasRenderizadas
   };
 
   if (typeof window !== 'undefined') {

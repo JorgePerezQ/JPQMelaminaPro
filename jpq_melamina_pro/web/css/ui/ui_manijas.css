@@ -1,0 +1,66 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_manijas.css
+   Descripción: Estilos de las manijas de arrastre de cotas sobre el viewport 3D
+                real. El contenedor es transparente a los eventos del ratón para
+                no interferir con la órbita de cámara del motor; solo las manijas
+                capturan el puntero.
+
+                Capa ADITIVA: clases con prefijo uil-.
+   ============================================================================== */
+
+.uil-manijas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+html[data-ui-modo] .uil-manijas.vacio { display: none !important; }
+
+.uil-manija {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 3px 9px 3px 6px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: ew-resize;
+  pointer-events: auto;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+  transform: translate(-50%, -50%);
+  transition: background .12s ease, color .12s ease;
+}
+
+.uil-manija[data-uil-dim="h"] { cursor: ns-resize; }
+.uil-manija[data-uil-dim="d"] { cursor: nesw-resize; }
+
+.uil-manija:hover { background: var(--primary-light); }
+
+.uil-manija.arrastrando {
+  background: var(--primary);
+  color: #fff;
+}
+
+.uil-manija-ico {
+  display: inline-flex;
+  margin-right: 4px;
+}
+
+.uil-manija-letra {
+  margin-right: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  opacity: .75;
+}
+
+.uil-manija-val { font-variant-numeric: tabular-nums; }

@@ -1,0 +1,429 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_tokens.css
+   Descripción: Primitivas visuales compartidas por la capa de interfaz moderna
+                (Modo Lienzo, Inspector Contextual, Modo Guiado y Paleta de Comandos).
+                Reutiliza los tokens CSS centralizados de styles.css (:root y temas
+                claro/oscuro/taller), por lo que los 3 temas siguen funcionando.
+
+                CSS conservador compatible con el Chromium embebido de
+                UI::HtmlDialog de SketchUp: sin color-mix(), sin :has(), sin
+                anidamiento, sin backdrop-filter y sin flex-gap.
+
+                Capa ADITIVA: no redefine ninguna clase existente de styles.css.
+   ============================================================================== */
+
+/* ---------- Contenedores base ---------- */
+.uil-row {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.uil-row > * + * { margin-left: 8px; }
+
+.uil-mt { margin-top: 10px; }
+
+.uil-sp { flex: 1 1 auto; }
+
+.uil-grid-2 { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
+.uil-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 8px; }
+.uil-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 8px; }
+
+.uil-empty {
+  display: block;
+  padding: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- Iconos ---------- */
+.uil-ic-sm { width: 14px; height: 14px; flex: none; }
+
+/* ---------- Etiquetas y valores ---------- */
+.uil-lbl {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.uil-lbl > * + * { margin-left: 6px; }
+
+.uil-lbl-inline {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.uil-val {
+  min-width: 62px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.uil-field { margin-bottom: 8px; }
+
+/* ---------- Deslizadores ---------- */
+.uil-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.uil-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--border-color);
+}
+
+.uil-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.uil-range::-moz-range-track {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--border-color);
+}
+
+.uil-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+
+/* ---------- Botones ---------- */
+.uil-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.uil-btn > * + * { margin-left: 6px; }
+
+.uil-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.uil-btn[disabled] {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.uil-btn-lg { min-height: 46px; font-size: 12.5px; }
+.uil-btn-sm { min-height: 28px; padding: 3px 8px; font-size: 11px; }
+
+.uil-btn-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.uil-btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+
+.uil-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.uil-icon-btn:hover { background: var(--bg-hover); color: var(--primary); }
+
+.uil-icon-btn-sm { width: 26px; height: 26px; }
+
+/* ---------- Segmentados ---------- */
+.uil-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-hover);
+}
+
+.uil-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.uil-seg button > * + * { margin-left: 4px; }
+
+.uil-seg button.on {
+  background: var(--bg-surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Contadores ---------- */
+.uil-stepper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.uil-stepper > * + * { margin-left: 6px; }
+
+.uil-step-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.uil-step-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.uil-num {
+  min-width: 26px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+/* ---------- Interruptores ---------- */
+.uil-switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  flex: none;
+}
+
+.uil-switch input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.uil-switch span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 99px;
+  background: var(--border-color);
+  cursor: pointer;
+  transition: background .18s ease;
+}
+
+.uil-switch span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease;
+}
+
+.uil-switch input:checked + span { background: var(--primary); }
+.uil-switch input:checked + span::after { transform: translateX(16px); }
+
+/* ---------- Muestras de material ---------- */
+.uil-swatch {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-hover);
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .14);
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease;
+}
+
+.uil-swatch:hover { transform: translateY(-2px); }
+
+.uil-swatch.on {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ---------- Tarjetas de selección ---------- */
+.uil-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+
+.uil-tile:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+.uil-tile.on { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+.uil-tile-ico { font-size: 20px; line-height: 1.1; }
+
+.uil-tile-txt {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.uil-tile-dim {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.uil-tile-lg { padding: 12px 8px; }
+.uil-tile-lg .uil-tile-ico { font-size: 26px; }
+
+/* ---------- Chips ---------- */
+.uil-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.uil-chip > * + * { margin-left: 5px; }
+
+.uil-chip-ok { border-color: var(--accent); color: var(--accent); }
+
+.uil-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.uil-chip-btn > * + * { margin-left: 4px; }
+.uil-chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+.uil-chip-btn.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+.uil-chips { flex-wrap: wrap; }
+.uil-chips > * { margin: 3px 4px 3px 0; }
+
+/* ---------- Entrada de texto ---------- */
+.uil-input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.uil-input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* ---------- Teclas ---------- */
+.uil-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}

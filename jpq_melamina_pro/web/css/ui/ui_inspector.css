@@ -1,0 +1,80 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_inspector.css
+   Descripción: Estilos del inspector contextual (Propuesta C). El panel cambia
+                de contenido según el contexto activo (mueble, módulo o pieza
+                tocada en el viewport) y se mantiene a la derecha sin tapar el
+                modelo, porque el viewport cede espacio mediante margen.
+
+                Capa ADITIVA: clases con prefijo uil-.
+   ============================================================================== */
+
+.uil-inspector {
+  position: fixed;
+  top: 98px;
+  right: 14px;
+  bottom: 14px;
+  width: 300px;
+  z-index: 55;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  overflow-y: auto;
+}
+
+.uil-insp-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.uil-insp-head .svg-icon { width: 16px; height: 16px; color: var(--primary); }
+
+.uil-insp-ttl {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.uil-insp-body {
+  flex: 1 1 auto;
+  font-size: 12px;
+}
+
+.uil-sec {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.uil-insp-body > .uil-sec:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.uil-sec .uil-btn + .uil-btn { margin-top: 6px; }
+
+/* ---------- Pieza seleccionada ---------- */
+.uil-pieza {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border: 1px dashed var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+}
+
+.uil-pieza > * {
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+
+.uil-pieza .uil-btn { width: auto; }

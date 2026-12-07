@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JPQMelaminaPro - Suite Industrial de Carpintería y Despiece Milimétrico</title>
   <link rel="stylesheet" href="css/styles.css?v=2.5.6">
+
+  <!-- =========================================================================
+       CAPA DE INTERFAZ MODERNA (ADITIVA): Modo Lienzo (A), Inspector Contextual (C)
+       y Modo Guiado (B). No modifica ni sustituye styles.css; solo añade estilos
+       con prefijo uil- que se activan con el atributo data-ui-modo de <html>.
+       ========================================================================= -->
+  <link rel="stylesheet" href="css/ui/ui_tokens.css">
+  <link rel="stylesheet" href="css/ui/ui_modos.css">
+  <link rel="stylesheet" href="css/ui/ui_chips.css">
+  <link rel="stylesheet" href="css/ui/ui_dock.css">
+  <link rel="stylesheet" href="css/ui/ui_inspector.css">
+  <link rel="stylesheet" href="css/ui/ui_manijas.css">
+  <link rel="stylesheet" href="css/ui/ui_comandos.css">
+  <link rel="stylesheet" href="css/ui/ui_guiado.css">
 </head>
 <body class="theme-claro">
 
@@ -104,6 +118,11 @@
         <path d="M12 2 2 7l10 5 10-5-10-5Z"/>
         <path d="m2 17 10 5 10-5"/>
         <path d="m2 12 10 5 10-5"/>
+      </symbol>
+      <!-- Icono aditivo para cerrar paneles de la capa de interfaz moderna -->
+      <symbol id="icon-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
       </symbol>
       <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
@@ -1856,6 +1875,24 @@
   <script src="js/preview_3d.js?v=2.5.7"></script>
   <script src="js/optimizer_canvas.js?v=2.5.3"></script>
   <script src="js/app.js?v=2.5.7"></script>
+
+  <!-- =========================================================================
+       CAPA DE INTERFAZ MODERNA (ADITIVA): se carga DESPUÉS de app.js para
+       consumir su estado (AppState), sus handlers y el motor real Preview3D.
+       No modifica ni elimina ninguna funcionalidad existente.
+       ========================================================================= -->
+  <script src="js/ui/ui_core.js"></script>
+  <script src="js/ui/ui_acciones.js"></script>
+  <script src="js/ui/ui_controles.js"></script>
+  <script src="js/ui/ui_eventos.js"></script>
+  <script src="js/ui/ui_chips.js"></script>
+  <script src="js/ui/ui_dock.js"></script>
+  <script src="js/ui/ui_inspector.js"></script>
+  <script src="js/ui/ui_manijas.js"></script>
+  <script src="js/ui/ui_comandos.js"></script>
+  <script src="js/ui/ui_guiado.js"></script>
+  <script src="js/ui/ui_modos.js"></script>
+  <script src="js/ui/ui_lienzo.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,92 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/ui/ui_guiado.css
+   Descripción: Estilos de la tarjeta del Modo Guiado (Propuesta B). El asistente
+                ocupa la franja izquierda y el viewport 3D real permanece visible
+                a la derecha, de modo que el usuario ve el resultado de cada
+                decisión sin cambiar de pantalla.
+
+                Capa ADITIVA: clases con prefijo uil-.
+   ============================================================================== */
+
+.uil-guiado {
+  position: fixed;
+  top: 98px;
+  left: 14px;
+  bottom: 14px;
+  width: 380px;
+  z-index: 56;
+}
+
+.uil-guiado-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.uil-guiado-head {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.uil-dots {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
+.uil-dot {
+  width: 28px;
+  height: 6px;
+  margin-right: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--border-color);
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.uil-dot.on { background: var(--primary); }
+.uil-dot.done { background: var(--accent); }
+
+.uil-guiado-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.uil-guiado-q {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: var(--text-primary);
+}
+
+.uil-guiado-sub {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.uil-guiado-foot {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.uil-guiado-foot .uil-btn {
+  width: auto;
+  min-width: 96px;
+}
+
+.uil-guiado-foot .uil-btn + .uil-btn { margin-left: 8px; }
