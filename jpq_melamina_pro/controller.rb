@@ -243,6 +243,27 @@ module JPQMelaminaPro
           responder_js(dialog, 'onArchivoExportado', { 'ruta' => archivo_generado })
         end
 
+        # --- HOJA DE CORTE IMPRIMIBLE (Fase 4, ADITIVO) ---
+        # Recibe el HTML autocontenido generado por corte_hoja.js, lo escribe en
+        # un archivo temporal y lo abre con el visor del sistema. Se usa esto en
+        # lugar de window.print() porque el motor CEF de HtmlDialog no siempre
+        # expone el dialogo de impresion.
+        dialog.add_action_callback('abrirHojaCorte') do |_ctx, html|
+          begin
+            require 'tmpdir'
+            nombre = "jpq_hoja_corte_#{Time.now.strftime('%Y%m%d_%H%M%S')}.html"
+            ruta = File.join(Dir.tmpdir, nombre)
+            File.open(ruta, 'wb') { |f| f.write(html.to_s) }
+            UI.openURL("file:///#{ruta.tr('\\\\', '/')}")
+            responder_js(dialog, 'onHojaCorteAbierta', { 'ruta' => ruta })
+          rescue StandardError => e
+            responder_js(dialog, 'onNotificacion', {
+              'mensaje' => "No se pudo abrir la hoja de corte: #{e.message}",
+              'tipo' => 'error'
+            })
+          end
+        end
+
         # --- ACCIONES GENERALES Y EDICIÓN RÁPIDA ---
         dialog.add_action_callback('obtenerModuloSeleccionado') do |_ctx, _params|
           datos = ParametricModifier.leer_seleccion_completa || ParametricModifier.leer_seleccion

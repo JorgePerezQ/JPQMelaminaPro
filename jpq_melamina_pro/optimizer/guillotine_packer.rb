@@ -29,11 +29,17 @@ module JPQMelaminaPro
       #   - Hash con los tableros generados, piezas ubicadas, líneas de corte y estadísticas.
       # ========================================================================
       def pack(params)
-        piezas_entrada = params['piezas'] || []
-        if piezas_entrada.empty?
-          # Si no se suministraron en params, extraer directamente del modelo activo
+        params = params || {}
+
+        # F1-2 (corregido): el respaldo de "extraer del modelo activo" sólo se
+        # usa cuando el llamador NO envía la clave 'piezas'. Si la envía vacía,
+        # se responde con el mismo error que el port a JS, en lugar de optimizar
+        # en silencio un modelo distinto al solicitado.
+        if params.key?('piezas')
+          piezas_entrada = params['piezas'] || []
+        else
           extraccion = CutlistExtractor.extract
-          piezas_entrada = extraccion['piezas']
+          piezas_entrada = extraccion['piezas'] || []
         end
 
         return { 'ok' => false, 'error' => 'No hay piezas de carpintería para optimizar.' } if piezas_entrada.empty?
@@ -49,7 +55,9 @@ module JPQMelaminaPro
         # condición de puerta y mecanizados) para que la hoja de corte los muestre.
         piezas_a_ubicar = []
         piezas_entrada.each do |p|
-          cant = (p['cantidad'] || 1).to_i
+          # F1-3 (corregido): cantidad 0 o negativa se satura a 1, igual que el
+          # port a JS (Math.max(1, ...)).
+          cant = [(p['cantidad'] || 1).to_i, 1].max
           cant.times do |i|
             piezas_a_ubicar << {
               'id'             => "#{p['id']}-#{i + 1}",
@@ -67,8 +75,11 @@ module JPQMelaminaPro
           end
         end
 
-        # Ordenar piezas de mayor a menor superficie (First Fit Decreasing Area)
-        piezas_a_ubicar.sort_by! { |p| -(p['w'] * p['h']) }
+        # Ordenar piezas de mayor a menor superficie (First Fit Decreasing Area).
+        # F1-4 (corregido): desempate determinista por id. Sin él, dos piezas de
+        # área idéntica podían ordenarse distinto en Ruby y en JS, produciendo
+        # layouts (y a veces conteos de planchas) distintos entre motores.
+        piezas_a_ubicar.sort_by! { |p| [-(p['w'] * p['h']), p['id'].to_s] }
 
         # Agrupar por material para optimizar planchas de cada tipo por separado
         tableros_totales = []
@@ -78,6 +89,11 @@ module JPQMelaminaPro
           tableros_material = optimizar_material(piezas_mat, tab_largo, tab_ancho, refilado, kerf, estrategia, material)
           tableros_totales.concat(tableros_material)
         end
+
+        # F1-1 (corregido): numerar las planchas de forma GLOBAL (1..N) al unir
+        # varios materiales. Antes cada material reiniciaba en 1 y el diagrama
+        # mostraba "Plancha 2 de 5" repetido. El port a JS ya lo hacía así.
+        tableros_totales.each_with_index { |t, i| t['numero'] = i + 1 }
 
         # Resumen general de aprovechamiento
         superficie_utilizada = 0.0
@@ -204,6 +220,15 @@ module JPQMelaminaPro
           area_tablero_m2 = (tab_largo * tab_ancho) / 1_000_000.0
           aprovechamiento = ((area_piezas_m2 / area_tablero_m2) * 100.0).round(1)
 
+          # D1 (corregido): si ninguna pieza pudo entrar en una plancha nueva
+          # vacía, se detiene el bucle ANTES de registrar el tablero. Antes se
+          # añadía el tablero vacío y luego se rompía, lo que inflaba el conteo
+          # de planchas y la merma reportada.
+          if piezas_ubicadas.empty?
+            puts "[JPQMelaminaPro] Advertencia: La pieza '#{piezas_pendientes.first['nombre']}' excede las dimensiones del tablero útil."
+            break
+          end
+
           tableros << {
             'numero'          => tablero_index,
             'material'        => material,
@@ -216,12 +241,6 @@ module JPQMelaminaPro
             'aprovechamiento' => aprovechamiento,
             'desperdicio_pct' => (100.0 - aprovechamiento).round(1)
           }
-
-          # Si ninguna pieza pudo entrar en una plancha nueva vacía, detenerse para evitar bucle infinito
-          if piezas_ubicadas.empty?
-            puts "[JPQMelaminaPro] Advertencia: La pieza '#{piezas_pendientes.first['nombre']}' excede las dimensiones del tablero útil."
-            break
-          end
 
           piezas_pendientes = piezas_no_cupieron
         end

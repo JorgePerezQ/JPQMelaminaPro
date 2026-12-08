@@ -182,6 +182,17 @@
       var areaTablero = (tabLargo * tabAncho) / 1000000.0;
       var aprovechamiento = r1((areaPiezas / areaTablero) * 100.0);
 
+      /* D1 (corregido): si ninguna pieza pudo entrar en una plancha nueva
+       * vacía, se detiene el bucle ANTES de registrar el tablero. Antes se
+       * añadía el tablero vacío y luego se rompía, lo que inflaba el conteo de
+       * planchas y la merma reportada (mismo defecto heredado del packer Ruby). */
+      if (ubicadas.length === 0) {
+        if (window.console && console.warn) {
+          console.warn('[JPQ_CORTE] La pieza "' + (pendientes[0] && pendientes[0].nombre) + '" excede la plancha útil.');
+        }
+        break;
+      }
+
       tableros.push({
         numero: numero,
         material: material,
@@ -194,13 +205,6 @@
         aprovechamiento: aprovechamiento,
         desperdicio_pct: r1(100.0 - aprovechamiento)
       });
-
-      if (ubicadas.length === 0) {
-        if (window.console && console.warn) {
-          console.warn('[JPQ_CORTE] La pieza "' + (pendientes[0] && pendientes[0].nombre) + '" excede la plancha útil.');
-        }
-        break;
-      }
 
       pendientes = quedan;
     }
@@ -232,7 +236,11 @@
       /* Expandir piezas según su cantidad (una entrada por unidad física). */
       var expandidas = [];
       entrada.forEach(function (p) {
-        var cant = Math.max(1, parseInt(p.cantidad || 1, 10));
+        /* F1-3 (corregido): cantidad inválida o menor a 1 se satura a 1, igual
+         * que el packer Ruby ([(cantidad||1).to_i, 1].max). Antes, una cantidad
+         * no numérica producía NaN y la pieza desaparecía en el port a JS. */
+        var cantCruda = parseInt(p.cantidad, 10);
+        var cant = (isNaN(cantCruda) || cantCruda < 1) ? 1 : cantCruda;
         for (var i = 0; i < cant; i++) {
           expandidas.push({
             id: (p.id || 'PZ') + '-' + (i + 1),
@@ -250,8 +258,17 @@
         }
       });
 
-      /* First Fit Decreasing por área (igual que Ruby). */
-      expandidas.sort(function (a, b) { return (b.w * b.h) - (a.w * a.h); });
+      /* First Fit Decreasing por área (igual que Ruby).
+       * F1-4 (corregido): desempate determinista por id. Sin él, dos piezas de
+       * área idéntica podían ordenarse distinto en Ruby y en JS, produciendo
+       * layouts (y a veces conteos de planchas) distintos entre motores. */
+      expandidas.sort(function (a, b) {
+        var dif = (b.w * b.h) - (a.w * a.h);
+        if (dif !== 0) return dif;
+        var ia = String(a.id);
+        var ib = String(b.id);
+        return ia < ib ? -1 : (ia > ib ? 1 : 0);
+      });
 
       /* Agrupar por material conservando el orden de aparición. */
       var porMaterial = {};

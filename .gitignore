@@ -33,3 +33,7 @@ __pycache__/
 scratch/
 jpq_melamina_pro/scratch/
 /textures/
+
+# Artefactos generados por las pruebas de corte
+pruebas/salida_export/
+pruebas/hoja_salida.html

@@ -104,6 +104,8 @@
     NS.registrar('int-puertas', { change: function (c) { A.puertas(c.checked); } });
     NS.registrar('tapacanto', { click: function (c) { A.tapacantos(c.arg); } });
     NS.registrar('cut-despiece', { click: function () { A.verDespiece(); } });
+    NS.registrar('cut-planchas', { click: function () { A.verPlanchas(); } });
+    NS.registrar('cut-optimizar', { click: function () { A.optimizarCortes(); } });
     NS.registrar('cut-actualizar', { click: function () { A.actualizarDespiece(); } });
     NS.registrar('cut-construir', { click: function () { A.construirSketchup(); } });
     NS.registrar('cut-cargar', { click: function () { A.cargarSketchup(); } });

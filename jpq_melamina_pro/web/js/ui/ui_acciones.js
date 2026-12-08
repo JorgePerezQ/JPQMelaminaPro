@@ -237,6 +237,31 @@
     },
 
     /**
+     * Abre la vista de planchas y hoja de corte (Fase 3).
+     * Delega en JPQ_CORTE.Vista, que reutiliza el renderizador 2D existente.
+     */
+    verPlanchas: function () {
+      var V = window.JPQ_CORTE && window.JPQ_CORTE.Vista;
+      if (!V || typeof V.abrir !== 'function') {
+        NS.notificar('La vista de planchas no esta disponible.', 'error');
+        return;
+      }
+      V.abrir();
+    },
+
+    /**
+     * Calcula las planchas necesarias y abre la vista con el resultado real.
+     */
+    optimizarCortes: function () {
+      var V = window.JPQ_CORTE && window.JPQ_CORTE.Vista;
+      if (!V || typeof V.optimizarYVer !== 'function') {
+        NS.notificar('El optimizador de cortes no esta disponible.', 'error');
+        return;
+      }
+      V.optimizarYVer();
+    },
+
+    /**
      * Construye el mueble en SketchUp 3D.
      */
     construirSketchup: function () {

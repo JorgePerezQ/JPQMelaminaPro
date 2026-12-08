@@ -1,0 +1,183 @@
+/* ==============================================================================
+   Archivo: jpq_melamina_pro/web/css/corte.css
+   Descripción: Estilos de la capa de cortes / planchas / hoja de corte.
+                Hoja ADITIVA (Regla 3.5): solo define clases nuevas con prefijo
+                "corte-" y no modifica ninguna regla existente de styles.css.
+                CSS conservador (sin color-mix, sin :has, sin flex-gap) para el
+                motor CEF embebido de SketchUp.
+   ============================================================================== */
+
+/* --- Contenedor del plano de corte -------------------------------------- */
+.corte-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  min-height: 360px;
+  background: #0B1220;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.corte-canvas-wrap canvas {
+  display: block;
+}
+
+/* --- Barra de navegación entre planchas --------------------------------- */
+.corte-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.corte-barra-grupo {
+  display: flex;
+  align-items: center;
+}
+
+.corte-barra-grupo > * {
+  margin-right: 6px;
+}
+
+.corte-barra-grupo > *:last-child {
+  margin-right: 0;
+}
+
+.corte-lbl-plancha {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.corte-lbl-aprov {
+  color: var(--text-secondary);
+}
+
+/* --- Resumen de métricas ------------------------------------------------ */
+.corte-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.corte-resumen-titulo {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 8px;
+}
+
+.corte-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.corte-chip-ok {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.corte-chip-alerta {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.corte-chip-error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* --- Alertas de piezas fuera de plancha y errores ------------------------ */
+.corte-alertas {
+  margin-bottom: 10px;
+}
+
+.corte-alerta {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid var(--warning);
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.corte-alerta-error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: var(--danger);
+}
+
+.corte-alerta-msg {
+  flex: 1 1 auto;
+}
+
+/* --- Tabla de piezas de la plancha -------------------------------------- */
+.corte-tabla-wrap {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.corte-vacio {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-muted);
+}
+
+/* --- Utilidad ----------------------------------------------------------- */
+.corte-oculto {
+  display: none !important;
+}
+
+/* --- Impresion del panel (defensivo) ------------------------------------ */
+/* La hoja de corte real es un documento aparte generado por corte_hoja.js
+   con sus propias reglas @page. Estas reglas solo evitan que, si el usuario
+   imprime la ventana de la app, se cuelen barras y botones. */
+@media print {
+  .corte-barra,
+  .corte-alertas,
+  .p-dialog-close,
+  .sidebar-nav,
+  .hub-nav-bar,
+  .app-header {
+    display: none !important;
+  }
+
+  .corte-canvas-wrap {
+    height: auto;
+    border: 0;
+  }
+
+  .p-dialog-overlay {
+    position: static;
+    background: #FFFFFF;
+  }
+
+  .p-dialog-window {
+    max-width: 100%;
+    width: 100%;
+    box-shadow: none;
+  }
+}

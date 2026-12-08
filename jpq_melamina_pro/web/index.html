@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JPQMelaminaPro - Suite Industrial de Carpintería y Despiece Milimétrico</title>
   <link rel="stylesheet" href="css/styles.css?v=2.5.6">
+  <!-- Hoja ADITIVA de la capa de cortes/planchas/hoja de corte (Fase 3+). -->
+  <link rel="stylesheet" href="css/corte.css?v=2.5.8">
 
   <!-- =========================================================================
        CAPA DE INTERFAZ MODERNA (ADITIVA): Modo Lienzo (A), Inspector Contextual (C)
@@ -1496,6 +1498,76 @@
   </div>
 
   <!-- =========================================================================
+       MODAL DE VISTA DE PLANCHAS Y HOJA DE CORTE (ADITIVO, Fase 3).
+       Reutiliza el renderizador 2D existente (js/optimizer_canvas.js), que
+       dibuja sin cambios sobre #optimizerCanvas y actualiza #lblPlanchaActual
+       y #lblAprovechamientoPlancha. La lógica vive en js/corte/corte_vista.js.
+       ========================================================================= -->
+  <div id="modalPlanchasCorte" class="p-dialog-overlay" style="z-index: 1060;">
+    <div class="p-dialog-window" style="max-width: 1080px; width: 96%;">
+      <div class="p-dialog-header">
+        <div class="p-dialog-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg class="svg-icon" style="width: 16px; height: 16px; color: var(--accent);"><use href="#icon-stack"></use></svg>
+          <span>Planchas de Melamina y Hoja de Corte</span>
+        </div>
+        <button type="button" class="p-dialog-close" onclick="window.JPQ_CORTE && JPQ_CORTE.Vista && JPQ_CORTE.Vista.cerrar()">&times;</button>
+      </div>
+      <div class="p-dialog-content">
+        <div id="corteResumen" class="corte-resumen">
+          <span class="corte-resumen-titulo">Resumen</span>
+          <span class="corte-chip">Sin calcular</span>
+        </div>
+        <div id="corteAlertas" class="corte-alertas corte-oculto"></div>
+        <div class="corte-barra">
+          <div class="corte-barra-grupo">
+            <button type="button" class="btn btn-xs btn-outline" id="cortePlanchaPrevio" onclick="window.JPQ_CORTE && JPQ_CORTE.Vista && JPQ_CORTE.Vista.plancha(-1)">&#9664; Anterior</button>
+            <button type="button" class="btn btn-xs btn-outline" id="cortePlanchaSiguiente" onclick="window.JPQ_CORTE && JPQ_CORTE.Vista && JPQ_CORTE.Vista.plancha(1)">Siguiente &#9654;</button>
+          </div>
+          <div class="corte-barra-grupo">
+            <span id="lblPlanchaActual" class="corte-lbl-plancha">Sin planchas calculadas</span>
+            <span id="lblAprovechamientoPlancha" class="corte-lbl-aprov"></span>
+          </div>
+        </div>
+        <div class="corte-barra">
+          <div class="corte-barra-grupo">
+            <button type="button" class="btn btn-xs btn-outline" id="corteVetaLibre" onclick="JPQ_CORTE.Vista.optimizarYVer({veta:'libre'})" title="Permite girar piezas al optimizar">Veta libre</button>
+            <button type="button" class="btn btn-xs btn-primary" id="corteImprimirHoja" onclick="JPQ_CORTE.Hoja.abrir()">Imprimir hoja</button>
+          </div>
+          <div class="corte-barra-grupo">
+            <button type="button" class="btn btn-xs btn-outline" id="corteExportCSVPlanchas" onclick="JPQ_CORTE.Export.exportar('csv_planchas')" title="CSV con una fila por pieza colocada">CSV planchas</button>
+            <button type="button" class="btn btn-xs btn-outline" id="corteExportCSVResumen" onclick="JPQ_CORTE.Export.exportar('csv_resumen')" title="CSV de planchas y m2 por material">CSV resumen</button>
+            <button type="button" class="btn btn-xs btn-outline" id="corteExportExcel" onclick="JPQ_CORTE.Export.exportar('excel')" title="Libro Excel con hojas Planchas y Resumen">Excel</button>
+          </div>
+          <div class="corte-barra-grupo">
+            <span class="corte-lbl-aprov">Una plancha por pagina al imprimir</span>
+          </div>
+        </div>
+        <div class="corte-canvas-wrap">
+          <canvas id="optimizerCanvas"></canvas>
+        </div>
+        <div class="corte-tabla-wrap" style="margin-top: 10px;">
+          <table class="table" style="width: 100%; font-size: 11px;">
+            <thead>
+              <tr>
+                <th style="width: 34px;">#</th>
+                <th style="width: 60px;">Plancha</th>
+                <th>Pieza</th>
+                <th style="width: 100px;">Medida (mm)</th>
+                <th style="width: 120px;">Material</th>
+                <th style="width: 52px;">Esp.</th>
+                <th>Mecanizado / Ranura</th>
+              </tr>
+            </thead>
+            <tbody id="corteTablaPiezas">
+              <tr><td colspan="7" class="corte-vacio">Sin optimizacion calculada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL DE SUBDIVISIÓN DE MÓDULO (PRIMENG DIALOG)
        ========================================================================= -->
   <div id="modalSubdividirModulo" class="p-dialog-overlay" style="z-index: 1050;">
@@ -1893,6 +1965,24 @@
   <script src="js/ui/ui_guiado.js"></script>
   <script src="js/ui/ui_modos.js"></script>
   <script src="js/ui/ui_lienzo.js"></script>
+
+  <!-- =========================================================================
+       CAPA DE CORTES / DESPIECE / PLANCHA (ADITIVA, Fase 2+).
+       Orden de carga por dependencia:
+         1. corte_formatos.js    (NS.Formatos: formatos por marca/tipo)
+         2. corte_core.js        (NS.Core:  delega formatoPara a NS.Formatos)
+         3. corte_guillotine.js  (NS.Guillotine: port fiel del packer Ruby)
+         4. corte_optimizador.js (NS.Optimizador: cliente que orquesta todo)
+         5. corte_vista.js       (NS.Vista: planchas, navegacion y resumen)
+       No modifica ni elimina ninguna funcionalidad existente.
+       ========================================================================= -->
+  <script src="js/corte/corte_formatos.js?v=2.5.8"></script>
+  <script src="js/corte/corte_core.js?v=2.5.8"></script>
+  <script src="js/corte/corte_guillotine.js?v=2.5.8"></script>
+  <script src="js/corte/corte_optimizador.js?v=2.5.8"></script>
+  <script src="js/corte/corte_vista.js?v=2.5.8"></script>
+  <script src="js/corte/corte_hoja.js?v=2.5.8"></script>
+  <script src="js/corte/corte_export.js?v=2.5.8"></script>
 
 </body>
 </html>

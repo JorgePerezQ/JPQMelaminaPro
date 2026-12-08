@@ -284,12 +284,17 @@
     var s = NS.estado() || {};
     var K = NS.Controles;
     var piezas = (s.despieceActual || []).length;
+    var planchas = (s.corteOptimizado && s.corteOptimizado.total_planchas) || 0;
 
     return '<div class="uil-grid-2">' +
       K.boton('cut-despiece', 'Ver despiece', 'icon-table', null, 'uil-btn-lg') +
       K.boton('cut-actualizar', 'Actualizar', 'icon-refresh', null, 'uil-btn-lg') +
       K.boton('cut-construir', 'Construir 3D', 'icon-build', null, 'uil-btn-lg') +
       K.boton('cut-cargar', 'Cargar SKP', 'icon-cubo', null, 'uil-btn-lg') +
+      '</div>' +
+      '<div class="uil-grid-2 uil-mt">' +
+      K.boton('cut-planchas', 'Ver planchas', 'icon-layers', null, 'uil-btn-lg') +
+      K.boton('cut-optimizar', 'Optimizar cortes', 'icon-stack', null, 'uil-btn-lg') +
       '</div>' +
       '<div class="uil-row uil-mt"><span class="uil-lbl-inline">Tapacantos</span></div>' +
       '<div class="uil-row">' +
@@ -301,6 +306,7 @@
       '</div>' +
       '<div class="uil-row uil-mt">' +
       '<span class="uil-chip">' + NS.icono('icon-info', 'uil-ic-sm') + '<span>' + piezas + ' piezas en la lista</span></span>' +
+      (planchas > 0 ? '<span class="uil-chip">' + planchas + ' planchas calculadas</span>' : '') +
       '</div>';
   }
 
