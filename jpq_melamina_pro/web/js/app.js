@@ -8910,6 +8910,8 @@ window.onDespieceExtraido = function(datos) {
       es_puerta: (p.es_puerta === true || p.es_puerta === 'true' || /puerta/i.test(p.nombre || '')),
       mecanizados: p.mecanizados || '[]',
       mecanizado_led: p.mecanizado_led || '',
+      tipo_herraje: p.tipo_herraje || p.Tipo_Herraje || '',
+      lado_bisagra: p.lado_bisagra || p.Lado_Bisagra || '',
       etiqueta: p.etiqueta || ''
     }));
     renderizarTablaDespiece(AppState.despieceActual);

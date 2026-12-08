@@ -81,6 +81,29 @@
     }
   }
 
+  /** Traduce el codigo de herraje del despiece a texto de taller. */
+  function textoHerraje(p) {
+    var codigo = String(p.tipo_herraje || '').toLowerCase();
+    if (!codigo) return '';
+    var mapa = {
+      'puerta_corrediza': 'Puerta corrediza (riel doble)',
+      'riel_corrediza_superior': 'Riel corrediza superior',
+      'riel_corrediza_inferior': 'Riel corrediza inferior',
+      'bisagra_batiente': 'Bisagra batiente',
+      'piston_gas_superior': 'Piston a gas superior',
+      'piston_gas_inverso': 'Piston a gas inverso',
+      'corredera_telescopica': 'Corredera telescopica',
+      'cajon_interno': 'Cajon interno'
+    };
+    return mapa[codigo] || p.tipo_herraje;
+  }
+
+  /** ¿La pieza pertenece a un sistema de puertas corredizas? */
+  function esCorrediza(p) {
+    var codigo = String(p.tipo_herraje || '').toLowerCase();
+    return codigo.indexOf('corrediza') >= 0;
+  }
+
   function etiquetasMecanizado(p) {
     var lista = [];
     if (p.ranura && p.ranura !== 'Ninguna') lista.push('Ranura: ' + p.ranura);
@@ -90,6 +113,9 @@
         lista.push(m.diametro ? m.tipo + ' ' + m.diametro : m.tipo);
       }
     });
+    var herraje = textoHerraje(p);
+    if (herraje) lista.push('Herraje: ' + herraje);
+    if (p.lado_bisagra) lista.push('Bisagra: ' + p.lado_bisagra);
     if (p.es_puerta) lista.push('Cazoletas 35 (posicion estandar)');
     if (p.rotada) lista.push('Pieza girada (veta libre)');
     return lista;
@@ -185,6 +211,19 @@
 
       if (p.ranura && p.ranura !== 'Ninguna') {
         s.push('<text x="' + (x + w / 2) + '" y="' + (y + h - 16) + '" text-anchor="middle" font-size="' + FUENTE_MEDIDA + '" fill="#B45309">RANURA</text>');
+      }
+
+      /* Puertas corredizas: se dibujan los dos rieles (superior e inferior)
+       * como referencia de montaje, sin inventar cotas que no existan. */
+      if (esCorrediza(p)) {
+        var sep = Math.max(18, Math.min(w, h) * 0.06);
+        if (h >= w) {
+          s.push('<line x1="' + (x + sep) + '" y1="' + y + '" x2="' + (x + sep) + '" y2="' + (y + h) + '" stroke="#2563EB" stroke-width="8" stroke-dasharray="40 24"/>');
+          s.push('<line x1="' + (x + w - sep) + '" y1="' + y + '" x2="' + (x + w - sep) + '" y2="' + (y + h) + '" stroke="#2563EB" stroke-width="8" stroke-dasharray="40 24"/>');
+        } else {
+          s.push('<line x1="' + x + '" y1="' + (y + sep) + '" x2="' + (x + w) + '" y2="' + (y + sep) + '" stroke="#2563EB" stroke-width="8" stroke-dasharray="40 24"/>');
+          s.push('<line x1="' + x + '" y1="' + (y + h - sep) + '" x2="' + (x + w) + '" y2="' + (y + h - sep) + '" stroke="#2563EB" stroke-width="8" stroke-dasharray="40 24"/>');
+        }
       }
     });
 
@@ -294,9 +333,8 @@
   }
 
   function abrirConSketchup(html) {
-    if (window.sketchup && typeof window.sketchup.abrirHojaCorte === 'function' &&
-        typeof window.callSketchup === 'function') {
-      window.callSketchup('abrirHojaCorte', html);
+    if (Core && typeof Core.haySketchup === 'function' && Core.haySketchup('abrirHojaCorte')) {
+      Core.invocarSketchup('abrirHojaCorte', [html]);
       return true;
     }
     return false;
@@ -353,6 +391,7 @@
     abrir: abrir,
     construirHTML: construirHTML,
     seccionPlancha: seccionPlancha,
-    etiquetasMecanizado: etiquetasMecanizado
+    etiquetasMecanizado: etiquetasMecanizado,
+    textoHerraje: textoHerraje
   };
 })();

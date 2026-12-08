@@ -47,7 +47,8 @@ function lineas(csv) {
   const filasPlanchas = lineas(csvPlanchas);
   assert.strictEqual(filasPlanchas.length, totalPiezas + 1, 'Cabecera + una fila por pieza colocada');
   assert.ok(/^Plancha;Material;Espesor \(mm\)/.test(filasPlanchas[0]), 'Cabecera de planchas correcta');
-  assert.strictEqual(filasPlanchas[0].split(';').length, 19, '19 columnas en planchas');
+  assert.strictEqual(filasPlanchas[0].split(';').length, 20, '20 columnas en planchas');
+  assert.ok(/;Herraje;/.test(filasPlanchas[0]), 'Columna Herraje presente');
   assert.ok(/SI/.test(csvPlanchas), 'Debe marcar piezas giradas o puertas');
   assert.ok(/Cazoletas 35/.test(csvPlanchas), 'Debe incluir el mecanizado de puerta');
   assert.ok(/Luz LED/.test(csvPlanchas), 'Debe incluir el mecanizado LED');
@@ -86,13 +87,23 @@ function lineas(csv) {
       piezas: [{
         id: 'PZ-X', nombre: 'Puerta; "Especial"', x: 10, y: 10, w: 500, h: 700,
         orden_corte: 1, rotada: false, ranura: 'Ninguna', mecanizados: '[]',
-        mecanizado_led: '', es_puerta: true
+        mecanizado_led: '', es_puerta: true, tipo_herraje: 'puerta_corrediza'
       }]
     }]
   };
   const csvEspecial = Export.construirCSVPlanchas(sintetico, ';');
   assert.ok(/"Melamina; ""Especial"""/.test(csvEspecial), 'Material entrecomillado y comillas duplicadas');
   assert.ok(/"Puerta; ""Especial"""/.test(csvEspecial), 'Nombre entrecomillado y comillas duplicadas');
+  assert.ok(/Puerta corrediza \(riel doble\)/.test(csvEspecial), 'Herraje de puerta corrediza traducido');
+  assert.strictEqual(Export.textoHerraje({ tipo_herraje: 'riel_corrediza_superior' }), 'Riel corrediza superior', 'Traduccion de riel superior');
+
+  /* --------------------- CSV del despiece (independiente) ----------------- */
+  const csvDespiece = Export.construirCSVDespiece(fixture.params.piezas, ';');
+  const filasDespiece = lineas(csvDespiece);
+  assert.strictEqual(filasDespiece.length, fixture.params.piezas.length + 1, 'Cabecera + una fila por pieza del despiece');
+  assert.strictEqual(filasDespiece[0].split(';').length, 20, '20 columnas en el despiece');
+  assert.ok(/^Item;Pieza;Modulo;Material/.test(filasDespiece[0]), 'Cabecera del despiece correcta');
+  assert.ok(/Herraje/.test(filasDespiece[0]), 'El despiece incluye la columna Herraje');
 
   /* ------------------------------ Persistencia ---------------------------- */
   const salida = path.join(__dirname, 'salida_export');

@@ -38,8 +38,19 @@
   /** Clave del resultado en AppState. */
   var ESTADO_CLAVE = 'corteOptimizado';
 
-  /** Opciones del motor recordadas por la vista (vetas configurables). */
-  var opciones = { veta: 'estricta' };
+  /**
+   * Opciones del motor recordadas por la vista.
+   * - veta: 'estricta' (respeta la veta de cada pieza) | 'libre' (permite girar).
+   * - formatoPorTipo: override manual de plancha {melamina:{largo,ancho}, mdf:{...}}
+   *   o null para resolver el formato comercial por marca (corte_formatos.js).
+   */
+  var opciones = { veta: 'estricta', formatoPorTipo: null };
+
+  /** Formatos comerciales de referencia para el selector manual. */
+  var FORMATOS_UI = {
+    melamina: { largo: 2750, ancho: 1830 },
+    mdf: { largo: 2440, ancho: 1220 }
+  };
 
   /* -------------------------------------------------------------------------- */
   /* Utilidades                                                                 */
@@ -111,6 +122,63 @@
 
   function chip(texto, clase) {
     return '<span class="' + clase + '">' + esc(texto) + '</span>';
+  }
+
+  /**
+   * Sincroniza los controles de veta y formato con las opciones activas.
+   */
+  function sincronizarControles() {
+    var selVeta = el('selectVetaCorte');
+    if (selVeta) selVeta.value = opciones.veta;
+
+    var selFormato = el('selectFormatoCorte');
+    var largo = el('inputFormatoLargo');
+    var ancho = el('inputFormatoAncho');
+    var modo = 'auto';
+    if (opciones.formatoPorTipo) {
+      var f = opciones.formatoPorTipo.melamina || opciones.formatoPorTipo.mdf;
+      if (f && f.largo === FORMATOS_UI.melamina.largo && f.ancho === FORMATOS_UI.melamina.ancho) {
+        modo = 'melamina';
+      } else if (f && f.largo === FORMATOS_UI.mdf.largo && f.ancho === FORMATOS_UI.mdf.ancho) {
+        modo = 'mdf';
+      } else {
+        modo = 'personalizado';
+      }
+    }
+    if (selFormato) selFormato.value = modo;
+    if (largo) {
+      largo.style.display = (modo === 'personalizado') ? '' : 'none';
+      if (modo === 'personalizado' && opciones.formatoPorTipo) {
+        var fp = opciones.formatoPorTipo.melamina || opciones.formatoPorTipo.mdf;
+        if (fp) largo.value = fp.largo;
+      }
+    }
+    if (ancho) {
+      ancho.style.display = (modo === 'personalizado') ? '' : 'none';
+      if (modo === 'personalizado' && opciones.formatoPorTipo) {
+        var fa = opciones.formatoPorTipo.melamina || opciones.formatoPorTipo.mdf;
+        if (fa) ancho.value = fa.ancho;
+      }
+    }
+  }
+
+  /**
+   * Actualiza el badge de resumen de corte del modal de despiece.
+   * @param {object} d - Resultado fusionado.
+   */
+  function actualizarBadge(d) {
+    var badge = el('badgeResumenCorte');
+    if (!badge) return;
+    if (!d || !d.tableros || !d.tableros.length) {
+      badge.textContent = 'Sin calcular';
+      badge.className = 'badge badge-secondary';
+      return;
+    }
+    var fuera = (d.piezas_no_cupieron || []).length;
+    badge.textContent = d.tableros.length + ' plancha(s) · ' +
+      fmt(d.m2_util) + ' m² útiles · merma ' + fmt(d.merma_pct) + ' %' +
+      (fuera ? ' · ' + fuera + ' fuera' : '');
+    badge.className = 'badge ' + (fuera ? 'badge-warning' : 'badge-success');
   }
 
   function renderResumen(d) {
@@ -241,9 +309,11 @@
       return;
     }
     modal.style.display = 'flex';
+    sincronizarControles();
     var d = datos();
     renderResumen(d || { tableros: [], grupos: [], errores: [], piezas_no_cupieron: [] });
     renderAlertas(d || {});
+    actualizarBadge(d);
     dibujar(0);
   }
 
@@ -283,6 +353,7 @@
       marcarCargando(false);
       renderResumen(res);
       renderAlertas(res);
+      actualizarBadge(res);
       dibujar(0);
       avisoFuera(res);
     }, function (err) {
@@ -291,15 +362,53 @@
     });
   }
 
+  /**
+   * Cambia el modo de veta global.
+   * @param {string} modo - 'estricta' | 'libre'.
+   */
   function veta(modo) {
     opciones.veta = (modo === 'libre') ? 'libre' : 'estricta';
+    sincronizarControles();
     notificar('Veta: ' + (opciones.veta === 'libre' ? 'libre (permite girar)' : 'estricta (respeta la veta)'), 'info');
+  }
+
+  /**
+   * Cambia el formato de plancha usado al optimizar.
+   * @param {string} modo - 'auto' | 'melamina' | 'mdf' | 'personalizado'.
+   */
+  function formato(modo) {
+    if (modo === 'melamina') {
+      opciones.formatoPorTipo = {
+        melamina: { largo: FORMATOS_UI.melamina.largo, ancho: FORMATOS_UI.melamina.ancho }
+      };
+    } else if (modo === 'mdf') {
+      opciones.formatoPorTipo = {
+        mdf: { largo: FORMATOS_UI.mdf.largo, ancho: FORMATOS_UI.mdf.ancho }
+      };
+    } else if (modo === 'personalizado') {
+      var largo = parseFloat((el('inputFormatoLargo') || {}).value);
+      var ancho = parseFloat((el('inputFormatoAncho') || {}).value);
+      if (!(largo > 0) || !(ancho > 0)) {
+        notificar('Indica largo y ancho de plancha en mm para el formato personalizado.', 'warning');
+        sincronizarControles();
+        return;
+      }
+      opciones.formatoPorTipo = {
+        melamina: { largo: largo, ancho: ancho },
+        mdf: { largo: largo, ancho: ancho }
+      };
+    } else {
+      opciones.formatoPorTipo = null;
+    }
+    sincronizarControles();
+    notificar('Formato de plancha: ' + (modo === 'auto' ? 'automático por marca' : modo), 'info');
   }
 
   function refrescar() {
     var d = datos() || {};
     renderResumen(d);
     renderAlertas(d);
+    actualizarBadge(d);
     dibujar(indiceActual());
   }
 
@@ -309,6 +418,7 @@
     plancha: plancha,
     optimizarYVer: optimizarYVer,
     veta: veta,
+    formato: formato,
     refrescar: refrescar,
     opciones: function () { return Object.assign({}, opciones); }
   };

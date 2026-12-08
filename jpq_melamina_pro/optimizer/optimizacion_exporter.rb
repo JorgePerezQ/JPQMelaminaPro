@@ -27,7 +27,8 @@ module JPQMelaminaPro
     CABECERAS_PLANCHAS = [
       'Plancha', 'Material', 'Espesor (mm)', 'Largo plancha (mm)', 'Ancho plancha (mm)',
       'Orden corte', 'Pieza', 'ID', 'X (mm)', 'Y (mm)', 'Largo pieza (mm)', 'Ancho pieza (mm)',
-      'Girada', 'Ranura', 'Mecanizados', 'Luz LED', 'Puerta', 'Aprovechamiento (%)', 'Merma (%)'
+      'Girada', 'Ranura', 'Herraje', 'Mecanizados', 'Luz LED', 'Puerta',
+      'Aprovechamiento (%)', 'Merma (%)'
     ].freeze
 
     # Cabeceras del CSV/Excel de resumen.
@@ -96,6 +97,7 @@ module JPQMelaminaPro
               fmt(numero_de(p, 'h')),
               verdadero?(p, 'rotada') ? 'SI' : 'NO',
               texto(p, 'ranura'),
+              texto_herraje(p),
               etiqueta_mecanizados(p),
               verdadero?(p, 'mecanizado_led') ? 'SI' : 'NO',
               verdadero?(p, 'es_puerta') ? 'SI' : 'NO',
@@ -200,16 +202,17 @@ module JPQMelaminaPro
              <Column ss:Width="70"/>
              <Column ss:Width="50"/>
              <Column ss:Width="90"/>
+             <Column ss:Width="120"/>
              <Column ss:Width="150"/>
              <Column ss:Width="55"/>
              <Column ss:Width="55"/>
              <Column ss:Width="80"/>
              <Column ss:Width="60"/>
              <Row ss:Height="24">
-              <Cell ss:MergeAcross="18" ss:StyleID="Titulo"><Data ss:Type="String">JPQMelaminaPro - Optimizacion de corte por plancha</Data></Cell>
+              <Cell ss:MergeAcross="19" ss:StyleID="Titulo"><Data ss:Type="String">JPQMelaminaPro - Optimizacion de corte por plancha</Data></Cell>
              </Row>
              <Row ss:Height="16">
-              <Cell ss:MergeAcross="18" ss:StyleID="Subtitulo"><Data ss:Type="String">#{xml_esc(fecha_local)} | Planchas: #{tableros(resultado).length} | m2 utiles: #{fmt(resumen[:total][:m2_util])} | Merma: #{fmt(resumen[:total][:merma_pct])} %</Data></Cell>
+              <Cell ss:MergeAcross="19" ss:StyleID="Subtitulo"><Data ss:Type="String">#{xml_esc(fecha_local)} | Planchas: #{tableros(resultado).length} | m2 utiles: #{fmt(resumen[:total][:m2_util])} | Merma: #{fmt(resumen[:total][:merma_pct])} %</Data></Cell>
              </Row>
              <Row ss:Height="8"/>
              <Row ss:Height="20">
@@ -295,6 +298,25 @@ module JPQMelaminaPro
         return v.to_f unless v.nil?
         primera = piezas(tablero).first
         primera ? numero_de(primera, 'espesor') : 0.0
+      end
+
+      # ----------------------------------------------------------------------
+      # Traduce el codigo de herraje del despiece a texto de taller.
+      # ----------------------------------------------------------------------
+      def texto_herraje(pieza)
+        codigo = texto(pieza, 'tipo_herraje').downcase
+        return '' if codigo.empty?
+        mapa = {
+          'puerta_corrediza' => 'Puerta corrediza (riel doble)',
+          'riel_corrediza_superior' => 'Riel corrediza superior',
+          'riel_corrediza_inferior' => 'Riel corrediza inferior',
+          'bisagra_batiente' => 'Bisagra batiente',
+          'piston_gas_superior' => 'Piston a gas superior',
+          'piston_gas_inverso' => 'Piston a gas inverso',
+          'corredera_telescopica' => 'Corredera telescopica',
+          'cajon_interno' => 'Cajon interno'
+        }
+        mapa[codigo] || texto(pieza, 'tipo_herraje')
       end
 
       # ----------------------------------------------------------------------
@@ -403,6 +425,7 @@ module JPQMelaminaPro
               celda_numero(numero_de(p, 'h')) +
               celda_texto(verdadero?(p, 'rotada') ? 'SI' : 'NO') +
               celda_texto(texto(p, 'ranura')) +
+              celda_texto(texto_herraje(p)) +
               celda_texto(etiqueta_mecanizados(p)) +
               celda_texto(verdadero?(p, 'mecanizado_led') ? 'SI' : 'NO') +
               celda_texto(verdadero?(p, 'es_puerta') ? 'SI' : 'NO') +

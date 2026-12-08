@@ -64,7 +64,9 @@ function crearEl(id) {
 
 ['modalPlanchasCorte', 'lblPlanchaActual', 'lblAprovechamientoPlancha',
  'corteResumen', 'corteAlertas', 'corteTablaPiezas',
- 'cortePlanchaPrevio', 'cortePlanchaSiguiente'].forEach(crearEl);
+ 'cortePlanchaPrevio', 'cortePlanchaSiguiente',
+ 'selectVetaCorte', 'selectFormatoCorte', 'inputFormatoLargo', 'inputFormatoAncho',
+ 'badgeResumenCorte'].forEach(crearEl);
 
 const canvasEl = crearEl('optimizerCanvas');
 canvasEl.parentElement = { clientWidth: 900, clientHeight: 460 };
@@ -164,6 +166,32 @@ function esperar(ms) {
   const todasLasTablas = tablas.join(' ');
   assert.ok(/Luz LED/.test(todasLasTablas), 'Las tablas muestran el mecanizado LED');
   assert.ok(/cazoletas/.test(todasLasTablas), 'Las tablas muestran las cazoletas de puerta');
+
+  /* ------------------- Veta y formato configurables (A2) ------------------ */
+  assert.ok(/plancha/.test(elementos.badgeResumenCorte.textContent), 'El badge de resumen se actualiza tras optimizar');
+
+  Vista.veta('libre');
+  assert.strictEqual(Vista.opciones().veta, 'libre', 'La veta libre se guarda en las opciones');
+  assert.strictEqual(elementos.selectVetaCorte.value, 'libre', 'El selector de veta refleja el modo libre');
+  Vista.veta('estricta');
+  assert.strictEqual(Vista.opciones().veta, 'estricta', 'La veta estricta se guarda en las opciones');
+
+  Vista.formato('mdf');
+  assert.deepStrictEqual(Vista.opciones().formatoPorTipo.mdf, { largo: 2440, ancho: 1220 }, 'Formato MDF 2440x1220');
+  assert.strictEqual(elementos.selectFormatoCorte.value, 'mdf', 'El selector refleja el formato MDF');
+
+  Vista.formato('melamina');
+  assert.deepStrictEqual(Vista.opciones().formatoPorTipo.melamina, { largo: 2750, ancho: 1830 }, 'Formato melamina 2750x1830');
+
+  elementos.inputFormatoLargo.value = '3000';
+  elementos.inputFormatoAncho.value = '1500';
+  Vista.formato('personalizado');
+  assert.deepStrictEqual(Vista.opciones().formatoPorTipo.melamina, { largo: 3000, ancho: 1500 }, 'Formato personalizado aplica a melamina');
+  assert.deepStrictEqual(Vista.opciones().formatoPorTipo.mdf, { largo: 3000, ancho: 1500 }, 'Formato personalizado aplica a MDF');
+  assert.strictEqual(elementos.inputFormatoLargo.style.display, '', 'Los inputs de formato se muestran en personalizado');
+
+  Vista.formato('auto');
+  assert.strictEqual(Vista.opciones().formatoPorTipo, null, 'Auto vuelve a resolver el formato por marca');
 
   Vista.cerrar();
   assert.strictEqual(elementos.modalPlanchasCorte.style.display, 'none', 'El modal debe cerrarse');

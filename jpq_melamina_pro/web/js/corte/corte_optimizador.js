@@ -53,7 +53,7 @@
    * @returns {boolean}
    */
   function puenteSketchup() {
-    return !!(window.sketchup && typeof window.sketchup.optimizarCorte === 'function');
+    return !!(Core && typeof Core.haySketchup === 'function' && Core.haySketchup('optimizarCorte'));
   }
 
   /**
@@ -221,7 +221,7 @@
 
       if (puenteSketchup()) {
         // Motor Ruby: delega y espera onCorteOptimizado(grupo.key).
-        window.callSketchup('optimizarCorte', JSON.stringify(payload));
+        Core.invocarSketchup('optimizarCorte', [JSON.stringify(payload)]);
       } else {
         // Port JS: resolución síncrona.
         var res = NS.Guillotine.pack(payload);

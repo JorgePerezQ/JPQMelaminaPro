@@ -168,7 +168,9 @@
             ranura: pieza.ranura,
             es_puerta: pieza.es_puerta,
             mecanizados: pieza.mecanizados,
-            mecanizado_led: pieza.mecanizado_led
+            mecanizado_led: pieza.mecanizado_led,
+            tipo_herraje: pieza.tipo_herraje,
+            lado_bisagra: pieza.lado_bisagra
           });
 
           dividirRectanguloGuillotina(rectElegido, anchoP, altoP, kerf, estrategia, libres);
@@ -253,7 +255,9 @@
             ranura: p.ranura || 'Ninguna',
             es_puerta: (p.es_puerta === true || p.es_puerta === 'true'),
             mecanizados: p.mecanizados || '[]',
-            mecanizado_led: p.mecanizado_led || ''
+            mecanizado_led: p.mecanizado_led || '',
+            tipo_herraje: p.tipo_herraje || '',
+            lado_bisagra: p.lado_bisagra || ''
           });
         }
       });

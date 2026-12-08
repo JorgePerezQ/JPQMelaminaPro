@@ -1468,6 +1468,53 @@
           <span id="badgeTotalPiezas" class="badge badge-secondary" style="font-size: 9.5px;">0 piezas</span>
         </div>
 
+        <!-- =====================================================================
+             BARRA DE CORTE Y PLANCHAS (Fases 3-5).
+             Conecta el despiece con la optimización, la vista de planchas, la
+             hoja imprimible y la exportación CSV/Excel. La veta y el formato de
+             plancha son configurables (decisión del usuario).
+             ===================================================================== -->
+        <div id="barraCorteDespiece" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; padding: 8px 12px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 11px;">
+          <span style="font-weight: 700; color: var(--text-primary);">Corte y planchas:</span>
+          <button type="button" class="btn btn-xs btn-primary" id="btnCalcularPlanchas" onclick="JPQ_UI.Acciones.optimizarCortes()" title="Calcula las planchas necesarias con el despiece actual">
+            <svg class="svg-icon"><use href="#icon-stack"></use></svg> Calcular planchas
+          </button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnVerPlanchas" onclick="JPQ_UI.Acciones.verPlanchas()" title="Abre la vista 2D de planchas">
+            Ver planchas
+          </button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnHojaCorte" onclick="JPQ_CORTE.Hoja.abrir()" title="Hoja de corte imprimible, una plancha por página">
+            Hoja de corte
+          </button>
+
+          <span style="width: 1px; height: 18px; background: var(--border-color);"></span>
+
+          <label for="selectVetaCorte" style="font-weight: 700; color: var(--text-primary); margin: 0;">Veta:</label>
+          <select id="selectVetaCorte" onchange="JPQ_CORTE.Vista.veta(this.value)" style="font-size: 11px; padding: 2px 6px; height: 26px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-surface); color: var(--text-primary); font-weight: 600;">
+            <option value="estricta" selected>Estricta (respeta la pieza)</option>
+            <option value="libre">Libre (permite girar)</option>
+          </select>
+
+          <label for="selectFormatoCorte" style="font-weight: 700; color: var(--text-primary); margin: 0;">Plancha:</label>
+          <select id="selectFormatoCorte" onchange="JPQ_CORTE.Vista.formato(this.value)" style="font-size: 11px; padding: 2px 6px; height: 26px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-surface); color: var(--text-primary); font-weight: 600;">
+            <option value="auto" selected>Auto por marca</option>
+            <option value="melamina">Melamina 2750 × 1830</option>
+            <option value="mdf">MDF 2440 × 1220</option>
+            <option value="personalizado">Personalizado…</option>
+          </select>
+          <input id="inputFormatoLargo" type="number" min="100" step="1" placeholder="Largo mm" style="display: none; width: 92px; font-size: 11px; padding: 2px 6px; height: 26px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-surface); color: var(--text-primary);" onchange="JPQ_CORTE.Vista.formato('personalizado')">
+          <input id="inputFormatoAncho" type="number" min="100" step="1" placeholder="Ancho mm" style="display: none; width: 92px; font-size: 11px; padding: 2px 6px; height: 26px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-surface); color: var(--text-primary);" onchange="JPQ_CORTE.Vista.formato('personalizado')">
+
+          <span style="width: 1px; height: 18px; background: var(--border-color);"></span>
+
+          <button type="button" class="btn btn-xs btn-outline" id="btnExportCSVPlanchas" onclick="JPQ_CORTE.Export.exportar('csv_planchas')" title="CSV con una fila por pieza colocada">CSV planchas</button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnExportCSVResumen" onclick="JPQ_CORTE.Export.exportar('csv_resumen')" title="CSV de planchas y m² por material">CSV resumen</button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnExportExcel" onclick="JPQ_CORTE.Export.exportar('excel')" title="Libro Excel con hojas Planchas y Resumen">Excel</button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnExportCSVDespiece" onclick="JPQ_CORTE.Export.exportarDespiece('csv')" title="CSV de la lista de despiece (independiente de las planchas)">CSV despiece</button>
+          <button type="button" class="btn btn-xs btn-outline" id="btnExportExcelDespiece" onclick="JPQ_CORTE.Export.exportarDespiece('excel')" title="Excel del despiece (via SketchUp) o CSV equivalente">Excel despiece</button>
+
+          <span id="badgeResumenCorte" class="badge badge-secondary" style="font-size: 9.5px; margin-left: auto;">Sin calcular</span>
+        </div>
+
         <div style="overflow-x: auto;">
           <table class="table despiece-interactive-table" style="width: 100%; font-size: 11px;">
             <thead>

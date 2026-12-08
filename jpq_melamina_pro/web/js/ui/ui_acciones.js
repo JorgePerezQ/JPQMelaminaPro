@@ -262,6 +262,20 @@
     },
 
     /**
+     * Exporta la lista de despiece (CSV o Excel) de forma independiente a las
+     * planchas. Usa el exportador Ruby si hay puente; si no, CSV en el navegador.
+     * @param {string} tipo - 'csv' | 'excel'.
+     */
+    exportarDespiece: function (tipo) {
+      var E = window.JPQ_CORTE && window.JPQ_CORTE.Export;
+      if (!E || typeof E.exportarDespiece !== 'function') {
+        NS.notificar('La exportacion del despiece no esta disponible.', 'error');
+        return;
+      }
+      E.exportarDespiece(tipo);
+    },
+
+    /**
      * Construye el mueble en SketchUp 3D.
      */
     construirSketchup: function () {

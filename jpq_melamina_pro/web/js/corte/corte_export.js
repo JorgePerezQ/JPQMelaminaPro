@@ -29,11 +29,20 @@
   var CABECERAS_PLANCHAS = [
     'Plancha', 'Material', 'Espesor (mm)', 'Largo plancha (mm)', 'Ancho plancha (mm)',
     'Orden corte', 'Pieza', 'ID', 'X (mm)', 'Y (mm)', 'Largo pieza (mm)', 'Ancho pieza (mm)',
-    'Girada', 'Ranura', 'Mecanizados', 'Luz LED', 'Puerta', 'Aprovechamiento (%)', 'Merma (%)'
+    'Girada', 'Ranura', 'Herraje', 'Mecanizados', 'Luz LED', 'Puerta',
+    'Aprovechamiento (%)', 'Merma (%)'
   ];
 
   var CABECERAS_RESUMEN = [
     'Material', 'Espesor (mm)', 'Planchas', 'Piezas', 'm2 util', 'm2 bruta', 'Merma (%)'
+  ];
+
+  /** Cabeceras del CSV del despiece (exportación independiente de las planchas). */
+  var CABECERAS_DESPIECE = [
+    'Item', 'Pieza', 'Modulo', 'Material', 'Espesor (mm)', 'Cantidad',
+    'Largo bruto (mm)', 'Ancho bruto (mm)', 'Largo neto (mm)', 'Ancho neto (mm)',
+    'Veta', 'Canto L1', 'Canto L2', 'Canto A1', 'Canto A2',
+    'Ranura', 'Herraje', 'Mecanizados', 'Luz LED', 'Puerta'
   ];
 
   /* -------------------------------------------------------------------------- */
@@ -123,6 +132,23 @@
     }
   }
 
+  /** Traduce el codigo de herraje a texto de taller (igual que la hoja). */
+  function textoHerraje(p) {
+    var codigo = String(p.tipo_herraje || '').toLowerCase();
+    if (!codigo) return '';
+    var mapa = {
+      'puerta_corrediza': 'Puerta corrediza (riel doble)',
+      'riel_corrediza_superior': 'Riel corrediza superior',
+      'riel_corrediza_inferior': 'Riel corrediza inferior',
+      'bisagra_batiente': 'Bisagra batiente',
+      'piston_gas_superior': 'Piston a gas superior',
+      'piston_gas_inverso': 'Piston a gas inverso',
+      'corredera_telescopica': 'Corredera telescopica',
+      'cajon_interno': 'Cajon interno'
+    };
+    return mapa[codigo] || p.tipo_herraje;
+  }
+
   /** Etiqueta legible de mecanizados (idéntica a la del exportador Ruby). */
   function etiquetaMecanizados(p) {
     var lista = [];
@@ -189,6 +215,7 @@
           fmt(num(p.h, 0)),
           verdadero(p.rotada) ? 'SI' : 'NO',
           texto(p.ranura),
+          textoHerraje(p),
           etiquetaMecanizados(p),
           verdadero(p.mecanizado_led) ? 'SI' : 'NO',
           verdadero(p.es_puerta) ? 'SI' : 'NO',
@@ -244,6 +271,51 @@
       ? r1(((total.m2_bruta - total.m2_util) / total.m2_bruta) * 100.0) : 0;
 
     return { detalle: detalle, total: total };
+  }
+
+  /** Piezas del despiece actual (AppState.despieceActual). */
+  function piezasDespiece() {
+    var s = Core && Core.estado ? Core.estado() : null;
+    return (s && Array.isArray(s.despieceActual)) ? s.despieceActual : [];
+  }
+
+  /**
+   * CSV del despiece (independiente de la optimización de planchas).
+   * @param {Array} piezas - Piezas de AppState.despieceActual.
+   * @param {string} [separador] - Separador (por defecto ';').
+   * @returns {string} CSV.
+   */
+  function construirCSVDespiece(piezas, separador) {
+    var sep = separador || ';';
+    var lista = Array.isArray(piezas) ? piezas : piezasDespiece();
+    var salida = lineaCSV(CABECERAS_DESPIECE, sep);
+
+    lista.forEach(function (p, i) {
+      salida += lineaCSV([
+        p.item || (i + 1),
+        texto(p.pieza || p.nombre),
+        texto(p.modulo),
+        texto(p.material),
+        fmt(num(p.espesor, 0)),
+        fmt(num(p.cant || p.cantidad, 1)),
+        fmt(num(p.largo_bruto, 0)),
+        fmt(num(p.ancho_bruto, 0)),
+        fmt(num(p.largo_neto, 0)),
+        fmt(num(p.ancho_neto, 0)),
+        texto(p.veta),
+        texto(p.canto_L1),
+        texto(p.canto_L2),
+        texto(p.canto_A1),
+        texto(p.canto_A2),
+        texto(p.ranura),
+        textoHerraje(p),
+        etiquetaMecanizados(p),
+        verdadero(p.mecanizado_led) ? 'SI' : 'NO',
+        verdadero(p.es_puerta) ? 'SI' : 'NO'
+      ], sep);
+    });
+
+    return salida;
   }
 
   function construirCSVResumen(d, separador) {
@@ -319,6 +391,7 @@
           celdaNumero(num(p.h, 0)) +
           celdaTexto(verdadero(p.rotada) ? 'SI' : 'NO') +
           celdaTexto(p.ranura) +
+          celdaTexto(textoHerraje(p)) +
           celdaTexto(etiquetaMecanizados(p)) +
           celdaTexto(verdadero(p.mecanizado_led) ? 'SI' : 'NO') +
           celdaTexto(verdadero(p.es_puerta) ? 'SI' : 'NO') +
@@ -425,16 +498,17 @@
       '   <Column ss:Width="70"/>\n' +
       '   <Column ss:Width="50"/>\n' +
       '   <Column ss:Width="90"/>\n' +
+      '   <Column ss:Width="120"/>\n' +
       '   <Column ss:Width="150"/>\n' +
       '   <Column ss:Width="55"/>\n' +
       '   <Column ss:Width="55"/>\n' +
       '   <Column ss:Width="80"/>\n' +
       '   <Column ss:Width="60"/>\n' +
       '   <Row ss:Height="24">\n' +
-      '    <Cell ss:MergeAcross="18" ss:StyleID="Titulo"><Data ss:Type="String">JPQMelaminaPro - Optimizacion de corte por plancha</Data></Cell>\n' +
+      '    <Cell ss:MergeAcross="19" ss:StyleID="Titulo"><Data ss:Type="String">JPQMelaminaPro - Optimizacion de corte por plancha</Data></Cell>\n' +
       '   </Row>\n' +
       '   <Row ss:Height="16">\n' +
-      '    <Cell ss:MergeAcross="18" ss:StyleID="Subtitulo"><Data ss:Type="String">' +
+      '    <Cell ss:MergeAcross="19" ss:StyleID="Subtitulo"><Data ss:Type="String">' +
       xmlEsc(fechaLocal()) + ' | Planchas: ' + tableros(d).length +
       ' | m2 utiles: ' + fmt(resumen.total.m2_util) +
       ' | Merma: ' + fmt(resumen.total.merma_pct) + ' %</Data></Cell>\n' +
@@ -484,9 +558,8 @@
   }
 
   function abrirConSketchup(tipo, contenido) {
-    if (window.sketchup && typeof window.sketchup.exportarOptimizacion === 'function' &&
-        typeof window.callSketchup === 'function') {
-      window.callSketchup('exportarOptimizacion', tipo, contenido);
+    if (Core && typeof Core.haySketchup === 'function' && Core.haySketchup('exportarOptimizacion')) {
+      Core.invocarSketchup('exportarOptimizacion', [tipo, contenido]);
       return true;
     }
     return false;
@@ -557,13 +630,60 @@
     return false;
   }
 
+  /**
+   * Exporta el despiece (no las planchas). Usa el exportador Ruby de SketchUp
+   * cuando el puente existe; si no, genera el CSV en el navegador.
+   * @param {string} tipo - 'csv' | 'excel'.
+   * @returns {boolean} true si se entregó el archivo.
+   */
+  function exportarDespiece(tipo) {
+    var piezas = piezasDespiece();
+    if (!piezas.length) {
+      notificar('No hay despiece extraido para exportar.', 'warning');
+      return false;
+    }
+
+    if (Core && typeof Core.haySketchup === 'function' && Core.haySketchup('exportarArchivo')) {
+      Core.invocarSketchup('exportarArchivo', [JSON.stringify({
+        formato: (tipo === 'excel') ? 'excel' : 'csv',
+        separador: ';'
+      })]);
+      return true;
+    }
+
+    if (tipo === 'excel') {
+      notificar('El Excel del despiece requiere SketchUp. Se exporta el CSV equivalente.', 'info');
+    }
+    var csv = construirCSVDespiece(piezas, ';');
+    var nombre = 'Despiece_' + marcaTiempo() + '.csv';
+    if (descargar(nombre, '\uFEFF' + csv, 'text/csv')) {
+      notificar('Exportado: ' + nombre, 'success');
+      return true;
+    }
+    notificar('No se pudo generar el archivo de despiece.', 'error');
+    return false;
+  }
+
   NS.Export = {
     exportar: exportar,
+    exportarDespiece: exportarDespiece,
     construirCSVPlanchas: construirCSVPlanchas,
     construirCSVResumen: construirCSVResumen,
+    construirCSVDespiece: construirCSVDespiece,
     construirExcel: construirExcel,
     resumenPorMaterial: resumenPorMaterial,
     etiquetaMecanizados: etiquetaMecanizados,
-    cabeceras: { planchas: CABECERAS_PLANCHAS, resumen: CABECERAS_RESUMEN }
+    textoHerraje: textoHerraje,
+    cabeceras: {
+      planchas: CABECERAS_PLANCHAS,
+      resumen: CABECERAS_RESUMEN,
+      despiece: CABECERAS_DESPIECE
+    }
+  };
+
+  // Receptor de SketchUp para la exportación del despiece (controller.rb).
+  window.onArchivoExportado = function (data) {
+    var ruta = (data && data.ruta) ? data.ruta : '';
+    notificar(ruta ? ('Archivo exportado: ' + ruta) : 'Archivo exportado.', 'success');
   };
 })();

@@ -50,6 +50,9 @@ assert.ok(Hoja, 'JPQ_CORTE.Hoja debe existir');
   assert.ok(/circle /.test(html), 'Debe dibujar las cazoletas en el plano');
   assert.ok(/stroke-dasharray/.test(html), 'Debe dibujar el refilado perimetral');
   assert.ok(/Superficie util/.test(html), 'El resumen debe mostrar los m2 utiles');
+  assert.strictEqual(Hoja.textoHerraje({ tipo_herraje: 'puerta_corrediza' }), 'Puerta corrediza (riel doble)', 'Traduccion de puerta corrediza');
+  assert.strictEqual(Hoja.textoHerraje({ tipo_herraje: 'riel_corrediza_inferior' }), 'Riel corrediza inferior', 'Traduccion de riel inferior');
+  assert.strictEqual(Hoja.textoHerraje({}), '', 'Sin herraje no devuelve texto');
 
   fs.writeFileSync(path.join(__dirname, 'hoja_salida.html'), html, 'utf8');
   console.log('HOJA OK: ' + res.tableros.length + ' planchas, ' + secciones + ' secciones, ' + planos + ' planos.');

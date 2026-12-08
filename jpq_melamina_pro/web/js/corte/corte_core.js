@@ -155,6 +155,8 @@
       ranura: p.ranura || 'Ninguna',
       mecanizados: p.mecanizados || '[]',
       mecanizado_led: p.mecanizado_led || '',
+      tipo_herraje: p.tipo_herraje || p.Tipo_Herraje || '',
+      lado_bisagra: p.lado_bisagra || p.Lado_Bisagra || '',
       canto_L1: p.canto_L1 || '0.0',
       canto_L2: p.canto_L2 || '0.0',
       canto_A1: p.canto_A1 || '0.0',
@@ -227,7 +229,9 @@
           ranura: p.ranura,
           es_puerta: p.es_puerta,
           mecanizados: p.mecanizados,
-          mecanizado_led: p.mecanizado_led
+          mecanizado_led: p.mecanizado_led,
+          tipo_herraje: p.tipo_herraje,
+          lado_bisagra: p.lado_bisagra
         };
       })
     };
@@ -293,6 +297,40 @@
    * Devuelve las piezas actuales del despiece normalizadas.
    * @returns {Array} Piezas normalizadas.
    */
+  /**
+   * ¿Está disponible un callback de SketchUp?
+   * SketchUp inyecta `window.sketchup.<callback>` en el HtmlDialog; algunas
+   * versiones/envoltorios exponen además `window.callSketchup` o la función
+   * global directa. Se aceptan las tres formas.
+   * @param {string} nombre - Nombre del callback (p. ej. 'optimizarCorte').
+   * @returns {boolean}
+   */
+  function haySketchup(nombre) {
+    if (window.sketchup && typeof window.sketchup[nombre] === 'function') return true;
+    if (typeof window.callSketchup === 'function') return true;
+    return typeof window[nombre] === 'function';
+  }
+
+  /**
+   * Invoca un callback de SketchUp con la forma disponible.
+   * @param {string} nombre - Nombre del callback.
+   * @param {Array} [args] - Argumentos.
+   * @returns {*} Resultado del callback o undefined.
+   */
+  function invocarSketchup(nombre, args) {
+    var lista = args || [];
+    if (window.sketchup && typeof window.sketchup[nombre] === 'function') {
+      return window.sketchup[nombre].apply(window.sketchup, lista);
+    }
+    if (typeof window.callSketchup === 'function') {
+      return window.callSketchup.apply(null, [nombre].concat(lista));
+    }
+    if (typeof window[nombre] === 'function') {
+      return window[nombre].apply(null, lista);
+    }
+    return undefined;
+  }
+
   function piezasActuales() {
     var s = estado();
     var lista = (s && Array.isArray(s.despieceActual)) ? s.despieceActual : [];
@@ -304,6 +342,8 @@
   NS.Core = {
     constantes: C,
     estado: estado,
+    haySketchup: haySketchup,
+    invocarSketchup: invocarSketchup,
     num: num,
     tipoMaterial: tipoMaterial,
     marcaMaterial: marcaMaterial,

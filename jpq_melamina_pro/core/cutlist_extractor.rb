@@ -97,6 +97,11 @@ module JPQMelaminaPro
               'ranura'         => ranura_str,
               'mecanizados'    => dict['mecanizados'] || '[]',
               'mecanizado_led' => dict['mecanizado_led'] || '',
+              # Herraje real de la pieza (puerta corrediza, riel, bisagra...).
+              # Necesario para que la hoja de corte muestre los cortes especiales
+              # de puertas corredizas y no solo la ranura.
+              'tipo_herraje'   => dict['Tipo_Herraje'] || '',
+              'lado_bisagra'   => dict['Lado_Bisagra'] || '',
               'entity_id'      => ent.entityID
             }
             acumulador << pieza
@@ -120,7 +125,7 @@ module JPQMelaminaPro
             p['nombre'], p['material'], p['espesor'],
             p['largo_neto'], p['ancho_neto'], p['veta'],
             p['canto_L1'], p['canto_L2'], p['canto_A1'], p['canto_A2'],
-            p['ranura']
+            p['ranura'], p['tipo_herraje'], p['lado_bisagra']
           ].join('__')
           grupos[clave] << p
         end
