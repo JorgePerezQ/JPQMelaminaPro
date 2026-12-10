@@ -34,6 +34,7 @@ require_relative 'core/cutlist_extractor'
 require_relative 'core/collision_detector'
 require_relative 'core/validation_engine'
 require_relative 'optimizer/guillotine_packer'
+require_relative 'optimizer/optimizacion_exporter'
 require_relative 'exporters/csv_exporter'
 require_relative 'exporters/excel_exporter'
 
@@ -241,6 +242,26 @@ module JPQMelaminaPro
                                CsvExporter.export(params)
                              end
           responder_js(dialog, 'onArchivoExportado', { 'ruta' => archivo_generado })
+        end
+
+        # Exportación de la OPTIMIZACIÓN (planchas ya calculadas). El JS envía
+        # el contenido ya construido (CSV o Excel XML) para garantizar paridad
+        # byte a byte con el exportador Ruby; aquí solo se guarda en disco.
+        dialog.add_action_callback('exportarOptimizacion') do |_ctx, tipo, contenido|
+          begin
+            extension = (tipo.to_s == 'excel') ? 'xls' : 'csv'
+            nombre = "Optimizacion_#{tipo}_#{Time.now.strftime('%Y%m%d_%H%M%S')}.#{extension}"
+            ruta = UI.savepanel('Guardar optimizacion de corte', Dir.home, nombre)
+            if ruta && !ruta.to_s.empty?
+              File.open(ruta, 'w:UTF-8') { |f| f.write(contenido.to_s) }
+              responder_js(dialog, 'onArchivoExportado', { 'ruta' => ruta })
+            else
+              responder_js(dialog, 'onArchivoExportado', { 'ruta' => '', 'cancelado' => true })
+            end
+          rescue => e
+            puts "[JPQMelaminaPro] Error al exportar optimizacion: #{e.message}"
+            responder_js(dialog, 'onArchivoExportado', { 'ruta' => '', 'error' => e.message })
+          end
         end
 
         # --- HOJA DE CORTE IMPRIMIBLE (Fase 4, ADITIVO) ---

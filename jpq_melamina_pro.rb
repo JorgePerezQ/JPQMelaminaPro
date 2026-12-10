@@ -9,7 +9,7 @@ require 'extensions.rb'
 
 module JPQMelaminaPro
   # Constante de versión oficial del plugin
-  PLUGIN_VERSION = '2.5.0'.freeze unless defined?(PLUGIN_VERSION)
+  PLUGIN_VERSION = '2.5.9'.freeze unless defined?(PLUGIN_VERSION)
 
   # Identificador único de la extensión
   PLUGIN_ID = 'jpq_melamina_pro'.freeze
