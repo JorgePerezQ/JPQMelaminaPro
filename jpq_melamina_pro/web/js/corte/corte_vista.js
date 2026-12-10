@@ -335,6 +335,44 @@
     if (fuera) notificar(fuera + ' pieza(s) no caben en la plancha.', 'warning');
   }
 
+  /**
+   * Garantiza que exista despiece antes de optimizar. Si AppState.despieceActual
+   * está vacío, solicita la extracción a SketchUp y espera a que llegue
+   * onDespieceExtraido (máx. 10 s). Así «Calcular planchas» funciona con el
+   * mueble seleccionado sin obligar a pulsar antes «Actualizar».
+   * @returns {Promise<boolean>} true si hay piezas para optimizar.
+   */
+  function asegurarDespiece() {
+    if (Core.piezasActuales().length) return Promise.resolve(true);
+
+    var puedeExtraer = (typeof window.solicitarDespiece === 'function') ||
+      (Core.haySketchup && Core.haySketchup('extraerDespiece'));
+    if (!puedeExtraer) return Promise.resolve(false);
+
+    return new Promise(function (resolve) {
+      var inicio = Date.now();
+      var limite = 10000;
+
+      if (typeof window.solicitarDespiece === 'function') {
+        window.solicitarDespiece();
+      } else {
+        Core.invocarSketchup('extraerDespiece', [JSON.stringify({ solo_seleccion: false })]);
+      }
+
+      var temporizador = setInterval(function () {
+        if (Core.piezasActuales().length) {
+          clearInterval(temporizador);
+          resolve(true);
+          return;
+        }
+        if (Date.now() - inicio > limite) {
+          clearInterval(temporizador);
+          resolve(false);
+        }
+      }, 150);
+    });
+  }
+
   function optimizarYVer(nuevas) {
     if (nuevas) opciones = Object.assign({}, opciones, nuevas);
     if (!NS.Optimizador || typeof NS.Optimizador.ejecutar !== 'function') {
@@ -349,16 +387,24 @@
     var modal = el(IDS.modal);
     if (modal) modal.style.display = 'flex';
     marcarCargando(true);
-    NS.Optimizador.ejecutar(opciones).then(function (res) {
-      marcarCargando(false);
-      renderResumen(res);
-      renderAlertas(res);
-      actualizarBadge(res);
-      dibujar(0);
-      avisoFuera(res);
-    }, function (err) {
-      marcarCargando(false);
-      notificar('No se pudo optimizar el corte: ' + (err && err.message ? err.message : err), 'error');
+
+    asegurarDespiece().then(function (hayPiezas) {
+      if (!hayPiezas) {
+        marcarCargando(false);
+        notificar('No hay despiece extraido. Selecciona el mueble en SketchUp y pulsa Actualizar, o vuelve a intentar Calcular planchas.', 'warning');
+        return null;
+      }
+      return NS.Optimizador.ejecutar(opciones).then(function (res) {
+        marcarCargando(false);
+        renderResumen(res);
+        renderAlertas(res);
+        actualizarBadge(res);
+        dibujar(0);
+        avisoFuera(res);
+      }, function (err) {
+        marcarCargando(false);
+        notificar('No se pudo optimizar el corte: ' + (err && err.message ? err.message : err), 'error');
+      });
     });
   }
 

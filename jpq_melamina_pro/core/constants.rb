@@ -112,6 +112,39 @@ module JPQMelaminaPro
     TABLERO_ANCHO_MM                = TABLERO_ANCHO_MELAMINA_MM # Respaldo genérico
 
     # ==========================================================================
+    # DIMENSIONES DE MÓDULO Y MUEBLE
+    # Valores de norma usados por el editor paramétrico, la matriz modular y
+    # las validaciones. Se centralizan aquí para evitar NameError en SketchUp.
+    # ==========================================================================
+    MODULO_ANCHO_MIN_MM             = 200.0  # Ancho mínimo de módulo
+    MODULO_ANCHO_DEFAULT_MM         = 600.0  # Ancho estándar de módulo
+    MODULO_ALTO_MIN_MM              = 300.0  # Alto mínimo de módulo
+    MODULO_ALTO_DEFAULT_MM          = 720.0  # Alto estándar de carcasa
+    MODULO_PROF_MIN_MM              = 300.0  # Profundidad mínima de módulo
+    MODULO_PROF_DEFAULT_MM          = 560.0  # Profundidad estándar de mueble
+    MUEBLE_ANCHO_MAX_MM             = 3000.0 # Ancho máximo de mueble
+    MUEBLE_ALTO_MAX_MM              = 2400.0 # Alto máximo de mueble
+
+    # ==========================================================================
+    # PESOS ESPECÍFICOS DE TABLERO (kg/m²)
+    # ==========================================================================
+    PESO_MELAMINA_KG_M2             = 12.6   # Melamina 18 mm (≈700 kg/m³)
+    PESO_MDF_FONDO_KG_M2            = 2.4    # MDF 3 mm (≈800 kg/m³)
+
+    # ==========================================================================
+    # HERRAJES: MINIFIX Y TARUGO (perforaciones de taller)
+    # ==========================================================================
+    DISTANCIA_BORDE_PERFORACION_MM  = 8.0    # Distancia mínima al borde
+    PERFORACION_MINIFIX_DIAMETRO_MM = 5.0    # Perno minifix (Ø5)
+    PERFORACION_MINIFIX_PROFUNDIDAD_MM = 13.0 # Profundidad del perno
+    PERFORACION_MINIFIX_DISTANCIA_CANTO_MM = 34.0 # Centro de caja al canto
+    PERFORACION_MINIFIX_OFFSET_MM   = 0.0    # Offset del tarugo respecto al perno
+    CAJA_MINIFIX_DIAMETRO_MM        = 15.0   # Caja minifix (Ø15)
+    CAJA_MINIFIX_PROFUNDIDAD_MM     = 12.5   # Profundidad de caja
+    TARUGO_DIAMETRO_MM              = 8.0    # Tarugo de madera (Ø8)
+    TARUGO_PROFUNDIDAD_MM           = 30.0   # Profundidad del tarugo
+
+    # ==========================================================================
     # MECANIZADOS ELÉCTRICOS (BIM)
     # ==========================================================================
     LED_CANAL_ANCHO_MM              = 17.0   # Ancho de ranura LED

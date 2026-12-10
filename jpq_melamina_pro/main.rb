@@ -40,7 +40,7 @@ require_relative 'exporters/excel_exporter'
 module JPQMelaminaPro
   @main_dialog = nil
   DICT_NAME = 'DespieceMela'.freeze
-  PLUGIN_VERSION = '2.5.9'.freeze unless defined?(PLUGIN_VERSION)
+  PLUGIN_VERSION = '2.5.10'.freeze unless defined?(PLUGIN_VERSION)
 
   class << self
     # ==========================================================================

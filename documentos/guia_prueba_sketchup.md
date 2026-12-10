@@ -1,4 +1,4 @@
-# Guía de instalación y prueba en SketchUp — JPQMelaminaPro 2.5.9
+# Guía de instalación y prueba en SketchUp — JPQMelaminaPro 2.5.10
 
 Esta guía permite instalar la extensión y validar de punta a punta el flujo
 **diseño → despiece → planchas → hoja de corte → exportación**.
@@ -100,6 +100,10 @@ Se abre un diálogo de 1360 × 860 con los 5 hubs.
 
 1. En el mismo modal, localizar la barra **Corte y planchas**.
 2. Pulsar **Calcular planchas**.
+
+> Si aún no se ha extraído el despiece, la app lo solicita automáticamente a
+> SketchUp y espera hasta 10 s antes de calcular. También se puede usar el
+> botón **Calcular planchas** dentro de la ventana de planchas.
 
 **Esperado:**
 - Se abre la vista de planchas con el canvas 2D.
