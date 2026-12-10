@@ -59,7 +59,28 @@ Plugins/jpq_melamina_pro/   (carpeta completa)
 5. Reiniciar SketchUp.
 
 > Si se actualiza el código, usar **Extensiones → Recargar extensiones** o
-> reiniciar. Los scripts web llevan `?v=2.5.9` para invalidar la caché de CEF.
+> reiniciar. Los scripts web llevan `?v=2.5.10` para invalidar la caché de CEF.
+
+### Opción C — Actualización directa desde WSL (sin reinstalar)
+
+Con el repositorio en WSL y SketchUp en Windows, se puede sincronizar el código
+sobre la instalación existente sin generar ni instalar el `.rbz`:
+
+```bash
+./actualizar_sketchup.sh
+# o con una ruta distinta:
+SKETCHUP_PLUGINS="/mnt/c/Users/<usuario>/AppData/Roaming/SketchUp/SketchUp 2026/SketchUp/Plugins" ./actualizar_sketchup.sh
+```
+
+El script:
+
+1. Hace backup del código instalado en `~/backup_jpq_<fecha>`.
+2. Copia Ruby + web con `rsync`, **excluyendo `textures/` y `scratch/`** (las
+   texturas instaladas se conservan).
+3. Verifica versión, `MODULO_PROF_MIN_MM`, exportador, `?v=2.5.10` y que no
+   falte ninguna constante `WorkshopConstants::`.
+
+Después basta con **Extensiones → Recargar extensiones** o reiniciar SketchUp.
 
 ---
 
